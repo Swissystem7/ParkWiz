@@ -364,10 +364,14 @@
     return { code, label, reasons };
   }
 
+  function _isSamplePair(p) {
+    return !p || p.source !== 'sample';
+  }
+
   function resolveFieldPairs(input) {
     const all = (input && Array.isArray(input.pairs)) ? input.pairs : null;
     const allSummary = compare.summarizePairs(all);
-    const pairs = allSummary.sampleOnly ? all : (all ? all.filter((p) => !p || p.source !== 'sample') : null);
+    const pairs = allSummary.sampleOnly ? all : (all ? all.filter(_isSamplePair) : null);
     return {
       pairs,
       sampleSkipped: all ? all.length - pairs.length : 0,

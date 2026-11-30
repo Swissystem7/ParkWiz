@@ -76,10 +76,13 @@
   // Returns a copy with every identity-ish key removed, plus the list of paths
   // that were dropped. The list matters: the demo page shows it, so a DPO
   // watching can see the guard fire instead of taking our word for it.
+  function _isIdentityKey(key) {
+    return IDENTITY_KEYS.indexOf(key.toLowerCase()) !== -1;
+  }
+
   function stripIdentity(input, path) {
     const base = path || '';
     const dropped = [];
-    const isIdentityKey = (key) => IDENTITY_KEYS.indexOf(key.toLowerCase()) !== -1;
 
     const walk = (value, at) => {
       if (Array.isArray(value)) {
@@ -89,7 +92,7 @@
       const out = {};
       Object.keys(value).forEach((key) => {
         const here = at ? at + '.' + key : key;
-        if (isIdentityKey(key)) {
+        if (_isIdentityKey(key)) {
           dropped.push(here);
           return;
         }
@@ -145,6 +148,14 @@
     return null;
   }
 
+  function _checkSignature(canonicalString, sig, verify) {
+    if (typeof verify === 'function') {
+      if (!verify(canonicalString, sig)) return { ok: false, checked: false, reason: 'bad-signature' };
+      return { ok: true, checked: true, reason: '' };
+    }
+    return { ok: true, checked: false, reason: '' };
+  }
+
   function checkAuth(header, opts) {
     const o = opts || {};
     const parsed = parseAuthHeader(header);
@@ -153,12 +164,13 @@
     if (parsed.exp <= nowS) return { ok: false, reason: 'expired', carId: '', scopes: [], signatureChecked: false };
     const scopeError = validateScope(parsed.carId, parsed.scopes, o);
     if (scopeError) return { ok: false, reason: scopeError, carId: '', scopes: [], signatureChecked: false };
-    let signatureChecked = false;
-    if (typeof o.verify === 'function') {
-      if (!o.verify(canonicalAuthString({ carId: parsed.carId, exp: parsed.exp, scopes: parsed.scopes }), parsed.sig)) return { ok: false, reason: 'bad-signature', carId: '', scopes: [], signatureChecked: false };
-      signatureChecked = true;
-    }
-    return { ok: true, reason: '', carId: parsed.carId, scopes: parsed.scopes, exp: parsed.exp, signatureChecked };
+    const sigResult = _checkSignature(
+      canonicalAuthString({ carId: parsed.carId, exp: parsed.exp, scopes: parsed.scopes }),
+      parsed.sig,
+      o.verify
+    );
+    if (!sigResult.ok) return { ok: false, reason: sigResult.reason, carId: '', scopes: [], signatureChecked: false };
+    return { ok: true, reason: '', carId: parsed.carId, scopes: parsed.scopes, exp: parsed.exp, signatureChecked: sigResult.checked };
   }
 
   // --- the event contract -------------------------------------------------
