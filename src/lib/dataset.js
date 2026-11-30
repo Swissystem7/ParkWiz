@@ -117,18 +117,18 @@
     return mulRgb(base, lighting === 'wet' ? 0.85 : g);
   }
 
+  function paintNightLights(data, index) {
+    paintRect(data, { x0: 4, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 240 + index);
+    paintRect(data, { x0: PATCH_W - 9, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 260 + index);
+  }
+
   function paintCar(data, index, lighting, kind) {
     const body = carBodyRgb(index, lighting, kind);
     paintRect(data, { x0: 2, y0: 3, rw: PATCH_W - 4, rh: PATCH_H - 6 }, body, 80 + index);
     const windowRgb = lighting === 'night' ? [70, 78, 92] : [46, 53, 68];
     paintRect(data, { x0: 4, y0: 7, rw: PATCH_W - 8, rh: 8 }, windowRgb, 180 + index);
-    if (lighting === 'night') {
-      paintRect(data, { x0: 4, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 240 + index);
-      paintRect(data, { x0: PATCH_W - 9, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 260 + index);
-    }
-    if (lighting === 'wet') {
-      paintRect(data, { x0: 6, y0: 16, rw: 8, rh: 3 }, [170, 176, 186], 300 + index);
-    }
+    if (lighting === 'night') paintNightLights(data, index);
+    if (lighting === 'wet') paintRect(data, { x0: 6, y0: 16, rw: 8, rh: 3 }, [170, 176, 186], 300 + index);
   }
 
   function paintShadow(data, o, lighting, idx) {
@@ -392,35 +392,12 @@
     return computeEstimatesDefault(items, heu, scene.lighting);
   }
 
-  function spotItemStats(spot, useSamples, heu) {
-    const curStats = heu.statsFromRgba(spot.cur);
-    const emptyStats = heu.statsFromRgba(spot.empty);
-    const nightStats = heu.statsFromRgba(spot.emptyNight);
-    const item = {
-      id: spot.id,
-      cur: curStats,
-      empty: emptyStats,
-      emptyNight: nightStats,
-    };
-    if (useSamples) {
-      item.curSamples = heu.lumaSamples(spot.cur);
-      item.emptySamples = heu.lumaSamples(spot.empty);
-      item.emptyNightSamples = heu.lumaSamples(spot.emptyNight);
-    }
-    return item;
+  function spotItemStats(spot, useSamples, heuImpl) {
+    return spotItem(spot, useSamples);
   }
 
   function judgeSpotResult(spot, estimated) {
-    const pred = !!(estimated && estimated.occupied);
-    return {
-      id: spot.id,
-      expected: spot.occupied,
-      predicted: pred,
-      agree: pred === spot.occupied,
-      method: estimated ? estimated.method : 'unknown',
-      lighting: estimated ? estimated.lighting : '',
-      score: estimated ? estimated.score : 0,
-    };
+    return judgeSpot(spot, estimated);
   }
 
   function evaluateScene(scene, mode) {
