@@ -125,7 +125,6 @@
     const speed = driver.speed || DEFAULT_DRIVER_SPEED;
     const straightDist = euclideanDistance(driver, { x: spot.accessX, y: spot.accessY });
     let routeDistance = 0;
-    let turnInstruction = `פנה ${spot.turnDirection}`;
 
     const aislesMap = {};
     for (const a of lotConfig.aisles) {
@@ -506,7 +505,6 @@
     if (!displacedDriver) return null;
 
     // Search for another free spot with lowest ETA for this driver
-    const availableSpots = state.spots.filter(s => s.id !== spotId && (s.status === 'free' || s.status === 'occupied'));
     // Make sure we have at least one free alternative, or free up an adjacent spot for demonstration
     let targetFreeSpot = state.spots.find(s => s.status === 'free');
     if (!targetFreeSpot) {
