@@ -3393,10 +3393,10 @@ function bookingWindowRemaining(nowMs, releaseAtMs) {
 }
 </script>
 <script>
-  (function() {
-    var hero = document.getElementById('atidimWelcomeHero');
-    var btnDismiss = document.getElementById('btnDismissHero');
-    var btnOpen = document.getElementById('btnOpenHero');
+  (() => {
+    const hero = document.getElementById('atidimWelcomeHero');
+    const btnDismiss = document.getElementById('btnDismissHero');
+    const btnOpen = document.getElementById('btnOpenHero');
     if (!hero) return;
     try {
       if (sessionStorage.getItem('parkwiz_hero_dismissed') === '1') {
@@ -3404,13 +3404,13 @@ function bookingWindowRemaining(nowMs, releaseAtMs) {
       }
     } catch (_) {}
     if (btnDismiss) {
-      btnDismiss.addEventListener('click', function() {
+      btnDismiss.addEventListener('click', () => {
         hero.hidden = true;
         try { sessionStorage.setItem('parkwiz_hero_dismissed', '1'); } catch (_) {}
       });
     }
     if (btnOpen) {
-      btnOpen.addEventListener('click', function() {
+      btnOpen.addEventListener('click', () => {
         hero.hidden = false;
         try { sessionStorage.removeItem('parkwiz_hero_dismissed'); } catch (_) {}
         hero.scrollIntoView({ behavior: 'smooth' });
