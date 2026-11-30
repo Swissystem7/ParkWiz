@@ -621,22 +621,22 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 <body>
 <script>
 /* Buyer view first: the driver demo is opt-in and remembered per browser. */
-(function () {
-  var KEY = 'parkwiz_consumer_demo';
-  var on = false;
-  try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
+(() => {
+  const KEY = 'parkwiz_consumer_demo';
+  let on = false;
+  try { on = localStorage.getItem(KEY) === '1'; } catch {}
   if (on) document.body.classList.add('consumer-demo-on');
-  document.addEventListener('DOMContentLoaded', function () {
-    var btn = document.getElementById('pwConsumerToggle');
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('pwConsumerToggle');
     if (!btn) return;
-    function paint() {
-      var isOn = document.body.classList.contains('consumer-demo-on');
+    const paint = () => {
+      const isOn = document.body.classList.contains('consumer-demo-on');
       btn.setAttribute('aria-pressed', String(isOn));
       btn.textContent = isOn ? 'הסתר את דמו הנהגים' : 'הצג גם את דמו הנהגים (Premium, XP, הרשמה)';
-    }
-    btn.addEventListener('click', function () {
-      var isOn = document.body.classList.toggle('consumer-demo-on');
-      try { localStorage.setItem(KEY, isOn ? '1' : '0'); } catch (e) {}
+    };
+    btn.addEventListener('click', () => {
+      const isOn = document.body.classList.toggle('consumer-demo-on');
+      try { localStorage.setItem(KEY, isOn ? '1' : '0'); } catch {}
       paint();
     });
     paint();
@@ -1240,7 +1240,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
   panel.innerHTML = SP.panelHtml(preset, LOT);
   panel.hidden = false;
   // Closing hands the operator back to the map underneath.
-  document.getElementById('spClose').addEventListener('click', function () { panel.hidden = true; });
+  document.getElementById('spClose').addEventListener('click', () => { panel.hidden = true; });
 })();
 </script>
 
@@ -3190,12 +3190,12 @@ function track(event, props) {
     arr.push({ event, props: props || {}, ts: new Date().toISOString() });
     while (arr.length > 200) arr.shift();
     localStorage.setItem(key, JSON.stringify(arr));
-  } catch(e) {}
+  } catch {}
 }
 
 /* ── Auth ── */
 const PW_USER_KEY = 'parkwiz_user';
-function pwGetUser() { try { return JSON.parse(localStorage.getItem(PW_USER_KEY)); } catch(e){ return null; } }
+function pwGetUser() { try { return JSON.parse(localStorage.getItem(PW_USER_KEY)); } catch { return null; } }
 let pwAuthMode = 'login';
 
 function pwOpenAuth(mode, gated) {
@@ -3364,7 +3364,7 @@ function pwSubmitFeedback() {
     const arr = JSON.parse(localStorage.getItem('parkwiz_feedback') || '[]');
     arr.push({ rating: pwFbRating, text: document.getElementById('pwFbText').value.trim(), ts: new Date().toISOString() });
     localStorage.setItem('parkwiz_feedback', JSON.stringify(arr));
-  } catch(e) {}
+  } catch {}
   track('feedback', { rating: pwFbRating });
   pwCloseFeedback();
   showToast('💾 נשמר רק בדפדפן הזה — לא נשלח אלינו. לשליחה: טופס הפנייה בראש הדף');
@@ -3385,8 +3385,8 @@ function walkMinutesLabel(minutes) {
   return `${minutes} דקות הליכה`;
 }
 function bookingWindowRemaining(nowMs, releaseAtMs) {
-  if (typeof nowMs !== 'number' || !isFinite(nowMs)) throw new TypeError('nowMs must be a finite number');
-  if (typeof releaseAtMs !== 'number' || !isFinite(releaseAtMs)) throw new TypeError('releaseAtMs must be a finite number');
+  if (typeof nowMs !== 'number' || !Number.isFinite(nowMs)) throw new TypeError('nowMs must be a finite number');
+  if (typeof releaseAtMs !== 'number' || !Number.isFinite(releaseAtMs)) throw new TypeError('releaseAtMs must be a finite number');
 
   const remainingTime = Math.max(0, releaseAtMs - nowMs);
   return Math.floor(remainingTime / (1000 * 60));
