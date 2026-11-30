@@ -360,24 +360,24 @@
 </div>
 
 <script>
-(function () {
-  const $ = (id) => document.getElementById(id);
+(() => {
+  const byId = (id) => document.getElementById(id);
   const roleHe = { driver: 'נהג', manager: 'מנהל חניון' };
   let session = JSON.parse(sessionStorage.getItem('parkwiz-session') || 'null');
   let lotId = '';
   let since = -1;
   let view = null;
   const els = {
-    main: $('main'), login: $('login'), alerts: $('alerts'), grid: $('grid'),
-    status: $('status'), lots: $('lots'), who: $('who'), managerTools: $('managerTools'),
-    health: $('health'), name: $('name'), role: $('role'), spotCount: $('spotCount'),
-    lotName: $('lotName'), go: $('go'), logout: $('logout'), createLot: $('createLot'),
+    main: byId('main'), login: byId('login'), alerts: byId('alerts'), grid: byId('grid'),
+    status: byId('status'), lots: byId('lots'), who: byId('who'), managerTools: byId('managerTools'),
+    health: byId('health'), name: byId('name'), role: byId('role'), spotCount: byId('spotCount'),
+    lotName: byId('lotName'), go: byId('go'), logout: byId('logout'), createLot: byId('createLot'),
   };
 
   async function api(method, path, body) {
     const response = await fetch(path, {
       method,
-      headers: Object.assign({ 'content-type': 'application/json' }, session ? { authorization: 'Bearer ' + session.token } : {}),
+      headers: Object.assign({ 'content-type': 'application/json' }, session ? { authorization: `Bearer ${session.token}` } : {}),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
@@ -403,9 +403,9 @@
     if (!view) return;
     for (const s of view.spots) {
       const div = document.createElement('div');
-      div.className = 'spot ' + (s.occupied ? 'occupied' : 'free') + (s.claim ? ' claim-' + s.claim : '');
+      div.className = `spot ${s.occupied ? 'occupied' : 'free'}${s.claim ? ` claim-${s.claim}` : ''}`;
       const label = s.occupied ? 'תפוס' : s.claim === 'me' ? 'שמור לך' : s.claim === 'other' ? 'נהג בדרך' : 'פנוי';
-      div.innerText = s.id + '\n' + label + '\n';
+      div.textContent = `${s.id}\n${label}\n`;
       const btn = document.createElement('button');
       const path = `/api/lots/${lotId}/spots/${encodeURIComponent(s.id)}`;
       if (session.user.role === 'manager' && view.mine) {
@@ -415,7 +415,7 @@
       } else if (session.user.role === 'driver' && !s.occupied && !s.claim) {
         btn.textContent = 'אני בדרך';
         btn.className = 'primary';
-        btn.onclick = () => act(() => api('POST', path + '/claim'));
+        btn.onclick = () => act(() => api('POST', `${path}/claim`));
         div.appendChild(btn);
       }
       els.grid.appendChild(div);
@@ -424,7 +424,7 @@
 
   const errorsHe = { CLAIMED: 'נהג אחר כבר בדרך למקום הזה', OCCUPIED: 'המקום נתפס בינתיים', STALE_VERSION: 'החניון השתנה — מרענן' };
   async function act(fn) {
-    try { await fn(); } catch (err) { alertLine(errorsHe[err.code] || 'שגיאה: ' + err.message); }
+    try { await fn(); } catch (err) { alertLine(errorsHe[err.code] || `שגיאה: ${err.message}`); }
     await poll();
   }
 
@@ -433,11 +433,11 @@
     try {
       const next = await api('GET', `/api/lots/${lotId}?since=${since}`);
       for (const e of session.user.role === 'driver' && since >= 0 ? next.events : []) {
-        if (e.kind === 'freed') alertLine('מקום התפנה! ' + e.spotId + ' — לחצו «אני בדרך» כדי לשמור אותו');
+        if (e.kind === 'freed') alertLine(`מקום התפנה! ${e.spotId} — לחצו «אני בדרך» כדי לשמור אותו`);
       }
       [since, view] = [next.version, next];
       render();
-      els.status.textContent = 'גרסה ' + next.version + ' · עודכן ' + new Date().toLocaleTimeString('he-IL');
+      els.status.textContent = `גרסה ${next.version} · עודכן ${new Date().toLocaleTimeString('he-IL')}`;
     } catch (err) {
       els.status.textContent = 'אין חיבור לשרת — מנסה שוב';
     }
@@ -454,7 +454,7 @@
 
   async function enter() {
     [els.login.hidden, els.main.hidden] = [true, false];
-    els.who.textContent = session.user.name + ' (' + roleHe[session.user.role] + ')';
+    els.who.textContent = `${session.user.name} (${roleHe[session.user.role]})`;
     els.managerTools.hidden = session.user.role !== 'manager';
     await loadLots();
   }
@@ -464,13 +464,13 @@
       session = await api('POST', '/api/session', { name: els.name.value, role: els.role.value });
       sessionStorage.setItem('parkwiz-session', JSON.stringify(session));
       await enter();
-    } catch (err) { els.health.textContent = 'הכניסה נכשלה: ' + err.message; }
+    } catch (err) { els.health.textContent = `הכניסה נכשלה: ${err.message}`; }
   };
   els.logout.onclick = logout;
   els.lots.onchange = () => loadLots(els.lots.value);
   els.createLot.onclick = () => act(async () => {
     const n = Math.max(1, Math.min(100, Number(els.spotCount.value) || 1));
-    const spots = Array.from({ length: n }, (_, i) => ({ id: 'P' + (i + 1), occupied: true }));
+    const spots = Array.from({ length: n }, (_, i) => ({ id: `P${i + 1}`, occupied: true }));
     const lot = await api('POST', '/api/lots', { name: els.lotName.value, spots });
     await loadLots(lot.id);
   });
