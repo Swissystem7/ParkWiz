@@ -174,12 +174,9 @@
       }
 
       // Passed the spot! Cannot reverse in one-way aisle. Must loop all the way around!
-      let distToEndOfAisle = 0;
-      if (driverAisle.direction === 'E') {
-        distToEndOfAisle = driverAisle.xEnd - driver.x;
-      } else {
-        distToEndOfAisle = driver.x - driverAisle.xEnd;
-      }
+      const distToEndOfAisle = driverAisle.direction === 'E'
+        ? driverAisle.xEnd - driver.x
+        : driver.x - driverAisle.xEnd;
 
       // Add full circuit loop:
       // Loop from end of Aisle 1 (or 2, or 3) back to this aisle
@@ -195,14 +192,11 @@
 
     // Case 2: Driver is on a different aisle.
     // Calculate distance to end of current aisle + connectors + entrance of spot aisle to spot.
-    let distToAisleEnd = 0;
-    if (driverAisle.direction === 'E') {
-      distToAisleEnd = Math.max(0, driverAisle.xEnd - driver.x);
-    } else {
-      distToAisleEnd = Math.max(0, driver.x - driverAisle.xEnd);
-    }
+    const distToAisleEnd = driverAisle.direction === 'E'
+      ? Math.max(0, driverAisle.xEnd - driver.x)
+      : Math.max(0, driver.x - driverAisle.xEnd);
 
-    let connectorDist = 0;
+    let connectorDist;
     if (driverAisle.id === 'aisle-1' && spotAisle.id === 'aisle-2') {
       connectorDist = 140; // East connector
       const distFromStart = Math.max(0, 700 - spot.accessX);
@@ -219,12 +213,9 @@
     } else {
       // 3 -> 1, or 2 -> 1 (perimeter return)
       connectorDist = 450;
-      let distFromStart = 0;
-      if (spotAisle.direction === 'E') {
-        distFromStart = Math.max(0, spot.accessX - 100);
-      } else {
-        distFromStart = Math.max(0, 700 - spot.accessX);
-      }
+      const distFromStart = spotAisle.direction === 'E'
+        ? Math.max(0, spot.accessX - 100)
+        : Math.max(0, 700 - spot.accessX);
       routeDistance = distToAisleEnd + connectorDist + distFromStart;
     }
 
