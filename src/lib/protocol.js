@@ -33,12 +33,20 @@
   ]);
   const LIGHTING = Object.freeze(['יום', 'דמדומים', 'לילה', 'גשם / רטוב']);
 
+  function resolveZ(z) {
+    const zz = Number(z);
+    return Number.isFinite(zz) && zz > 0 ? zz : Z95;
+  }
+
+  function isValidWilsonInput(N, S) {
+    return Number.isFinite(N) && N > 0 && Number.isFinite(S) && S >= 0;
+  }
+
   function wilsonInterval(successes, n, z) {
     const N = Number(n);
     const S = Number(successes);
-    const zz = Number(z);
-    const Z = Number.isFinite(zz) && zz > 0 ? zz : Z95;
-    if (!Number.isFinite(N) || N <= 0 || !Number.isFinite(S) || S < 0) return null;
+    const Z = resolveZ(z);
+    if (!isValidWilsonInput(N, S)) return null;
     const p = Math.max(0, Math.min(1, S / N));
     const z2 = Z * Z;
     const den = 1 + z2 / N;
@@ -100,13 +108,17 @@
   // A date that is not on the calendar (month 13, 31 February) is NaN, not a
   // silently rolled-over day: Date.UTC would otherwise turn 2026-02-31 into
   // 3 March and shift every pilot day and the outreach countdown with it.
-  function dayMs(isoDay) {
-    if (!isoDay || typeof isoDay !== 'string') return NaN;
+  function parseIsoDayParts(isoDay) {
+    if (!isoDay || typeof isoDay !== 'string') return null;
     const m = isoDay.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) return NaN;
-    const y = Number(m[1]);
-    const mo = Number(m[2]);
-    const d = Number(m[3]);
+    if (!m) return null;
+    return { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]) };
+  }
+
+  function dayMs(isoDay) {
+    const parts = parseIsoDayParts(isoDay);
+    if (!parts) return NaN;
+    const { y, mo, d } = parts;
     if (mo < 1 || mo > 12) return NaN;
     const t = Date.UTC(y, mo - 1, d);
     const back = new Date(t);
@@ -143,27 +155,36 @@
     return Number.isFinite(n) ? n : null;
   }
 
+  function clampCount(value, total) {
+    return value == null ? null : Math.max(0, Math.min(total, value));
+  }
+
+  function strOrEmpty(value) {
+    return value != null ? String(value) : '';
+  }
+
+  function isValidPilotDay(day) {
+    return Number.isInteger(day) && day >= 1 && day <= PILOT_DAYS;
+  }
+
   function normalizeDay(input) {
     if (!input || typeof input !== 'object') return null;
     const day = Number(input.day);
-    if (!Number.isInteger(day) || day < 1 || day > PILOT_DAYS) return null;
+    if (!isValidPilotDay(day)) return null;
     const total = numOrNull(input.total);
-    let sys = numOrNull(input.systemOccupied != null ? input.systemOccupied : input.occupied);
-    let man = numOrNull(input.manualOccupied);
     if (total != null && total <= 0) return null;
-    if (total != null) {
-      if (sys != null) sys = Math.max(0, Math.min(total, sys));
-      if (man != null) man = Math.max(0, Math.min(total, man));
-    }
+    const rawSys = input.systemOccupied != null ? input.systemOccupied : input.occupied;
+    const sys = total == null ? numOrNull(rawSys) : clampCount(numOrNull(rawSys), total);
+    const man = total == null ? numOrNull(input.manualOccupied) : clampCount(numOrNull(input.manualOccupied), total);
     return {
       day,
-      date: input.date != null ? String(input.date) : '',
-      lighting: input.lighting != null ? String(input.lighting) : '',
+      date: strOrEmpty(input.date),
+      lighting: strOrEmpty(input.lighting),
       total,
       systemOccupied: sys,
       manualOccupied: man,
-      note: input.note != null ? String(input.note) : '',
-      source: input.source != null ? String(input.source) : '',
+      note: strOrEmpty(input.note),
+      source: strOrEmpty(input.source),
     };
   }
 
@@ -343,17 +364,30 @@
     return { code, label, reasons };
   }
 
-  function decidePilot(input) {
+  function resolveFieldPairs(input) {
     const all = (input && Array.isArray(input.pairs)) ? input.pairs : null;
     const allSummary = compare.summarizePairs(all);
     const pairs = allSummary.sampleOnly ? all : (all ? all.filter((p) => !p || p.source !== 'sample') : null);
-    const sampleSkipped = all ? all.length - pairs.length : 0;
-    const summary = allSummary.sampleOnly ? allSummary : compare.summarizePairs(pairs);
+    return {
+      pairs,
+      sampleSkipped: all ? all.length - pairs.length : 0,
+      summary: allSummary.sampleOnly ? allSummary : compare.summarizePairs(pairs),
+    };
+  }
+
+  function pilotFlags(input) {
+    return {
+      hasCalibrationPlan: !!(input && input.hasCalibrationPlan),
+      cameraAccess: !!(input && input.cameraAccess),
+      integratorAsk: !!(input && input.integratorAsk),
+      outreachSentAt: input && input.outreachSentAt ? String(input.outreachSentAt) : '',
+    };
+  }
+
+  function decidePilot(input) {
+    const { pairs, sampleSkipped, summary } = resolveFieldPairs(input);
     const pooled = pooledAgreement(pairs);
-    const hasCalibrationPlan = !!(input && input.hasCalibrationPlan);
-    const cameraAccess = !!(input && input.cameraAccess);
-    const integratorAsk = !!(input && input.integratorAsk);
-    const outreachSentAt = input && input.outreachSentAt ? String(input.outreachSentAt) : '';
+    const { hasCalibrationPlan, cameraAccess, integratorAsk, outreachSentAt } = pilotFlags(input);
     const now = (input && input.now) || new Date();
     const elapsed = outreachSentAt ? daysSince(outreachSentAt, now) : null;
     const camlytics = VENDOR_CLAIMS[0].rate;
@@ -426,6 +460,7 @@
     dayToPair,
     logToPairs,
     daysSince,
+    daySince: daysSince,
     decidePilot,
     loadStoredLog,
     saveLog,
