@@ -335,32 +335,50 @@
     return reasons;
   }
 
-  function evaluatePilotOutcome({ summary, pooled, hasCalibrationPlan, elapsed, cameraAccess, integratorAsk, camlytics }) {
-    const reasons = [];
-    let code;
-    let label;
+  function outcomeCode(summary, pooled, hasCalibrationPlan, elapsed, cameraAccess, integratorAsk, camlytics) {
+    if (isSampleOnlySummary(summary)) return 'SAMPLE_ONLY';
+    if (isInsufficientSample(summary, pooled)) return 'INSUFFICIENT';
+    if (isParkAccuracy(pooled, camlytics, hasCalibrationPlan)) return 'PARK_ACCURACY';
+    if (isParkNoAccess(elapsed, cameraAccess, integratorAsk)) return 'PARK_NO_ACCESS';
+    return 'CONTINUE';
+  }
 
-    if (isSampleOnlySummary(summary)) {
-      code = 'SAMPLE_ONLY';
-      label = labelSampleOnly();
-      reasons.push(...reasonsSampleOnly());
-    } else if (isInsufficientSample(summary, pooled)) {
-      code = 'INSUFFICIENT';
-      label = labelInsufficientSample();
-      reasons.push(...reasonsInsufficientSample(summary, pooled));
-    } else if (isParkAccuracy(pooled, camlytics, hasCalibrationPlan)) {
-      code = 'PARK_ACCURACY';
-      label = labelParkAccuracy();
-      reasons.push(...reasonsParkAccuracy(pooled, camlytics));
-    } else if (isParkNoAccess(elapsed, cameraAccess, integratorAsk)) {
-      code = 'PARK_NO_ACCESS';
-      label = labelParkNoAccess(elapsed);
-      reasons.push(...reasonsParkNoAccess(elapsed));
-    } else {
-      code = 'CONTINUE';
-      label = labelContinue();
-      reasons.push(...reasonsContinue(pooled.rate, camlytics));
+  function outcomeLabel(code) {
+    switch (code) {
+      case 'SAMPLE_ONLY': return labelSampleOnly();
+      case 'INSUFFICIENT': return labelInsufficientSample();
+      case 'PARK_ACCURACY': return labelParkAccuracy();
+      case 'PARK_NO_ACCESS': return labelParkNoAccess(undefined);
+      case 'CONTINUE': return labelContinue();
     }
+  }
+
+  function outcomeReasons(code, summary, pooled, camlytics, elapsed, cameraAccess, integratorAsk) {
+    const reasons = [];
+    switch (code) {
+      case 'SAMPLE_ONLY':
+        reasons.push(...reasonsSampleOnly());
+        break;
+      case 'INSUFFICIENT':
+        reasons.push(...reasonsInsufficientSample(summary, pooled));
+        break;
+      case 'PARK_ACCURACY':
+        reasons.push(...reasonsParkAccuracy(pooled, camlytics));
+        break;
+      case 'PARK_NO_ACCESS':
+        reasons.push(...reasonsParkNoAccess(elapsed));
+        break;
+      case 'CONTINUE':
+        reasons.push(...reasonsContinue(pooled.rate, camlytics));
+        break;
+    }
+    return reasons;
+  }
+
+  function evaluatePilotOutcome({ summary, pooled, hasCalibrationPlan, elapsed, cameraAccess, integratorAsk, camlytics }) {
+    const code = outcomeCode(summary, pooled, hasCalibrationPlan, elapsed, cameraAccess, integratorAsk, camlytics);
+    const label = outcomeLabel(code);
+    const reasons = outcomeReasons(code, summary, pooled, camlytics, elapsed, cameraAccess, integratorAsk);
     return { code, label, reasons };
   }
 
@@ -384,7 +402,7 @@
     };
   }
 
-  function decidePilot(input) {
+  function pilotDecisionInfo(input) {
     const { pairs, sampleSkipped, summary } = resolveFieldPairs(input);
     const pooled = pooledAgreement(pairs);
     const { hasCalibrationPlan, cameraAccess, integratorAsk, outreachSentAt } = pilotFlags(input);
@@ -392,6 +410,11 @@
     const elapsed = outreachSentAt ? daysSince(outreachSentAt, now) : null;
     const camlytics = VENDOR_CLAIMS[0].rate;
 
+    return { pairs, sampleSkipped, pooled, hasCalibrationPlan, cameraAccess, integratorAsk, outreachSentAt, elapsed, camlytics, summary };
+  }
+
+  function decidePilot(input) {
+    const { pairs, sampleSkipped, pooled, hasCalibrationPlan, cameraAccess, integratorAsk, outreachSentAt, elapsed, camlytics, summary } = pilotDecisionInfo(input);
     const outcome = evaluatePilotOutcome({
       summary,
       pooled,
