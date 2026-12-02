@@ -382,11 +382,15 @@
     return heu.estimateLot(items, { lighting }).estimates;
   }
 
+  function _modeIs(mode, value) {
+    return mode === value;
+  }
+
   function computeEstimates(items, mode, scene) {
-    if (mode === 'legacy') {
+    if (_modeIs(mode, 'legacy')) {
       return computeEstimatesLegacy(items, heu);
     }
-    if (mode === 'normalized') {
+    if (_modeIs(mode, 'normalized')) {
       return computeEstimatesNormalized(items, heu, scene.lighting);
     }
     return computeEstimatesDefault(items, heu, scene.lighting);
@@ -419,25 +423,34 @@
     };
   }
 
+  function _validateCounts(n, agree) {
+    if (n == null || agree == null || agree > n) return null;
+    return { n, agree };
+  }
+
+  function _lightingKey(s) {
+    return typeof s.lighting === 'string' && s.lighting ? s.lighting : 'day';
+  }
+
   function aggregateByLighting(sceneReports) {
     const list = Array.isArray(sceneReports) ? sceneReports : [];
     let n = 0;
     let agree = 0;
     let skipped = 0;
     const byLighting = {};
-    list.forEach((s) => {
+    for (const s of list) {
       const counts = sceneCounts(s);
       if (!counts) {
         skipped += 1;
-        return;
+        continue;
       }
       n += counts.n;
       agree += counts.agree;
-      const key = typeof s.lighting === 'string' && s.lighting ? s.lighting : 'day';
+      const key = _lightingKey(s);
       if (!byLighting[key]) byLighting[key] = { n: 0, agree: 0, rate: null };
       byLighting[key].n += counts.n;
       byLighting[key].agree += counts.agree;
-    });
+    }
     Object.keys(byLighting).forEach((k) => {
       const b = byLighting[k];
       b.rate = b.n ? b.agree / b.n : null;
