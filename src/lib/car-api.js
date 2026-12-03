@@ -79,6 +79,8 @@
   function stripIdentity(input, path) {
     const base = path || '';
     const dropped = [];
+    const isIdentityKey = (key) => IDENTITY_KEYS.indexOf(key.toLowerCase()) !== -1;
+
     const walk = (value, at) => {
       if (Array.isArray(value)) {
         return value.map((item, i) => walk(item, at + '[' + i + ']'));
@@ -87,7 +89,7 @@
       const out = {};
       Object.keys(value).forEach((key) => {
         const here = at ? at + '.' + key : key;
-        if (IDENTITY_KEYS.indexOf(key.toLowerCase()) !== -1) {
+        if (isIdentityKey(key)) {
           dropped.push(here);
           return;
         }
@@ -115,30 +117,49 @@
     return 'Bearer ' + canonicalAuthString(claims) + '.' + str(sig);
   }
 
-  function checkAuth(header, opts) {
-    const o = opts || {};
-    const nowS = Math.floor(num(o.now, Date.now()) / 1000);
+  function parseAuthHeader(header) {
     const raw = str(header).replace(/^Bearer\s+/i, '');
     const parts = raw.split('.');
-    const fail = (reason) => ({ ok: false, reason, carId: '', scopes: [], signatureChecked: false });
-    if (parts.length !== 5) return fail('malformed');
-    if (parts[0] !== AUTH_PREFIX) return fail('version');
+    if (parts.length !== 5) return authFailure('malformed');
+    if (parts[0] !== AUTH_PREFIX) return authFailure('version');
     const carId = parts[1];
     const exp = num(parts[2], NaN);
     const scopes = parts[3] ? parts[3].split('+') : [];
     const sig = parts[4];
-    if (!carId) return fail('no-car-id');
-    if (!Number.isFinite(exp)) return fail('malformed');
-    if (exp <= nowS) return fail('expired');
-    if (!sig) return fail('no-signature');
-    if (scopes.some((s) => SCOPES.indexOf(s) === -1)) return fail('unknown-scope');
-    if (o.scope && scopes.indexOf(o.scope) === -1) return fail('scope');
+    if (!carId) return authFailure('no-car-id');
+    if (!Number.isFinite(exp)) return authFailure('malformed');
+    if (!sig) return authFailure('no-signature');
+    return {
+      ok: true, reason: '', carId, scopes, exp, sig,
+      signatureChecked: false,
+    };
+  }
+
+  function authFailure(reason) {
+    return { ok: false, reason, carId: '', scopes: [], signatureChecked: false };
+  }
+
+  function validateScope(o) {
+    const { carId, scopes, scope } = o;
+    if (scopes.some((s) => SCOPES.indexOf(s) === -1)) return 'unknown-scope';
+    if (scope && scopes.indexOf(scope) === -1) return 'scope';
+    return null;
+  }
+
+  function checkAuth(header, opts) {
+    const o = opts || {};
+    const parsed = parseAuthHeader(header);
+    if (!parsed.ok) return { ok: false, reason: parsed.reason, carId: '', scopes: [], signatureChecked: false };
+    const nowS = Math.floor(num(o.now, Date.now()) / 1000);
+    if (parsed.exp <= nowS) return { ok: false, reason: 'expired', carId: '', scopes: [], signatureChecked: false };
+    const scopeError = validateScope({ carId: parsed.carId, scopes: parsed.scopes, scope: o.scope });
+    if (scopeError) return { ok: false, reason: scopeError, carId: '', scopes: [], signatureChecked: false };
     let signatureChecked = false;
     if (typeof o.verify === 'function') {
-      if (!o.verify(canonicalAuthString({ carId, exp, scopes }), sig)) return fail('bad-signature');
+      if (!o.verify(canonicalAuthString({ carId: parsed.carId, exp: parsed.exp, scopes: parsed.scopes }), parsed.sig)) return { ok: false, reason: 'bad-signature', carId: '', scopes: [], signatureChecked: false };
       signatureChecked = true;
     }
-    return { ok: true, reason: '', carId, scopes, exp, signatureChecked };
+    return { ok: true, reason: '', carId: parsed.carId, scopes: parsed.scopes, exp: parsed.exp, signatureChecked };
   }
 
   // --- the event contract -------------------------------------------------
@@ -178,6 +199,25 @@
     };
   }
 
+  function attachEventTypeSpecificFields(event, clean, type) {
+    const handler = eventHandlers[type];
+    if (handler) {
+      handler(event, clean);
+    }
+    return event;
+  }
+
+  const eventHandlers = Object.freeze({
+    'spot-freed': (e, c) => { e.confidence = clamp(num(c.confidence, 0.6), 0, 1); },
+    'spot-claim': (e, c) => { e.etaS = clamp(num(c.etaS, 60), 0, 3600); },
+    'spot-release': (e, c) => { e.reason = RELEASE_REASONS.indexOf(str(c.reason)) !== -1 ? str(c.reason) : 'gave-up'; },
+  });
+
+  function parseEventTimestamp(clean) {
+    const tsMs = clean.ts ? Date.parse(clean.ts) : num(clean.tsMs, NaN);
+    return Number.isFinite(tsMs) ? new Date(tsMs).toISOString() : '';
+  }
+
   function normalizeEvent(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const { clean, dropped } = stripIdentity(raw);
@@ -185,8 +225,7 @@
     if (EVENTS.indexOf(type) === -1) return null;
     const spot = normalizeSpot(clean.spot);
     if (!spot) return null;
-    const tsMs = clean.ts ? Date.parse(clean.ts) : num(clean.tsMs, NaN);
-    const ts = Number.isFinite(tsMs) ? new Date(tsMs).toISOString() : '';
+    const ts = parseEventTimestamp(clean);
     const event = {
       v: PROTOCOL_VERSION,
       type,
@@ -197,16 +236,7 @@
       source: normalizeSource(clean.source),
       droppedFields: dropped,
     };
-    if (type === 'spot-freed') {
-      event.confidence = clamp(num(clean.confidence, 0.6), 0, 1);
-    }
-    if (type === 'spot-claim') {
-      event.etaS = clamp(num(clean.etaS, 60), 0, 3600);
-    }
-    if (type === 'spot-release') {
-      event.reason = RELEASE_REASONS.indexOf(str(clean.reason)) !== -1 ? str(clean.reason) : 'gave-up';
-    }
-    return event;
+    return attachEventTypeSpecificFields(event, clean, type);
   }
 
   function validateEvent(raw) {
@@ -268,6 +298,23 @@
       return () => { subs.delete(id); };
     }
 
+    function pruneSeen(nowMs) {
+      seen.forEach((expiresAt, id) => { if (expiresAt <= nowMs) seen.delete(id); });
+    }
+
+    function deliver(event) {
+      let delivered = 0;
+      subs.forEach((entry) => {
+        if (entry.types.indexOf(event.type) === -1) return;
+        if (entry.carId && entry.carId === event.source.carId) return;
+        const d = distanceM(entry.at, event.spot);
+        if (d == null || d > entry.radiusM) return;
+        delivered += 1;
+        entry.onEvent(event, { distanceM: d, subscriberId: entry.id });
+      });
+      return delivered;
+    }
+
     function publish(raw) {
       const check = validateEvent(raw);
       if (!check.ok) {
@@ -276,7 +323,7 @@
       }
       const event = check.event;
       const nowMs = now();
-      seen.forEach((expiresAt, id) => { if (expiresAt <= nowMs) seen.delete(id); });
+      pruneSeen(nowMs);
       if (seen.has(event.id)) {
         stats.duplicates += 1;
         return { ok: false, errors: ['duplicate'], delivered: 0, event };
@@ -287,16 +334,7 @@
       }
       seen.set(event.id, Date.parse(event.ts) + event.ttlS * 1000);
       stats.published += 1;
-      let delivered = 0;
-      subs.forEach((entry) => {
-        if (entry.types.indexOf(event.type) === -1) return;
-        // A car never hears its own departure echoed back.
-        if (entry.carId && entry.carId === event.source.carId) return;
-        const d = distanceM(entry.at, event.spot);
-        if (d == null || d > entry.radiusM) return;
-        delivered += 1;
-        entry.onEvent(event, { distanceM: d, subscriberId: entry.id });
-      });
+      const delivered = deliver(event);
       stats.delivered += delivered;
       return { ok: true, errors: [], delivered, event };
     }

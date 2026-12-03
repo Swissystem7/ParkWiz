@@ -13,15 +13,13 @@
  *  - Foreign car takeover detection & automatic alternative spot assignment.
  *  - KPI tracking: Success rate (%) and average search time (seconds).
  */
-(function (root, factory) {
+((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   root.ParkWizLiveAssign = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  'use strict';
-
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const TIMEOUT_SECONDS = 8;
   const DEFAULT_DRIVER_SPEED = 5; // meters per second (~18 km/h in parking lot)
 
@@ -125,7 +123,6 @@
     const speed = driver.speed || DEFAULT_DRIVER_SPEED;
     const straightDist = euclideanDistance(driver, { x: spot.accessX, y: spot.accessY });
     let routeDistance = 0;
-    let turnInstruction = `פנה ${spot.turnDirection}`;
 
     const aislesMap = {};
     for (const a of lotConfig.aisles) {
@@ -175,12 +172,9 @@
       }
 
       // Passed the spot! Cannot reverse in one-way aisle. Must loop all the way around!
-      let distToEndOfAisle = 0;
-      if (driverAisle.direction === 'E') {
-        distToEndOfAisle = driverAisle.xEnd - driver.x;
-      } else {
-        distToEndOfAisle = driver.x - driverAisle.xEnd;
-      }
+      const distToEndOfAisle = driverAisle.direction === 'E'
+        ? driverAisle.xEnd - driver.x
+        : driver.x - driverAisle.xEnd;
 
       // Add full circuit loop:
       // Loop from end of Aisle 1 (or 2, or 3) back to this aisle
@@ -196,14 +190,11 @@
 
     // Case 2: Driver is on a different aisle.
     // Calculate distance to end of current aisle + connectors + entrance of spot aisle to spot.
-    let distToAisleEnd = 0;
-    if (driverAisle.direction === 'E') {
-      distToAisleEnd = Math.max(0, driverAisle.xEnd - driver.x);
-    } else {
-      distToAisleEnd = Math.max(0, driver.x - driverAisle.xEnd);
-    }
+    const distToAisleEnd = driverAisle.direction === 'E'
+      ? Math.max(0, driverAisle.xEnd - driver.x)
+      : Math.max(0, driver.x - driverAisle.xEnd);
 
-    let connectorDist = 0;
+    let connectorDist;
     if (driverAisle.id === 'aisle-1' && spotAisle.id === 'aisle-2') {
       connectorDist = 140; // East connector
       const distFromStart = Math.max(0, 700 - spot.accessX);
@@ -220,12 +211,9 @@
     } else {
       // 3 -> 1, or 2 -> 1 (perimeter return)
       connectorDist = 450;
-      let distFromStart = 0;
-      if (spotAisle.direction === 'E') {
-        distFromStart = Math.max(0, spot.accessX - 100);
-      } else {
-        distFromStart = Math.max(0, 700 - spot.accessX);
-      }
+      const distFromStart = spotAisle.direction === 'E'
+        ? Math.max(0, spot.accessX - 100)
+        : Math.max(0, 700 - spot.accessX);
       routeDistance = distToAisleEnd + connectorDist + distFromStart;
     }
 
@@ -373,7 +361,7 @@
    */
   function confirmAssignment(state, spotId) {
     const assignment = state.activeAssignments[spotId];
-    if (!assignment || assignment.status !== 'pending_confirmation') return false;
+    if (assignment?.status !== 'pending_confirmation') return false;
 
     const spot = state.spots.find(s => s.id === spotId);
     const driver = state.drivers.find(d => d.id === assignment.driverId);
@@ -406,7 +394,7 @@
    */
   function handleTimeout(state, spotId) {
     const assignment = state.activeAssignments[spotId];
-    if (!assignment || assignment.status !== 'pending_confirmation') return null;
+    if (assignment?.status !== 'pending_confirmation') return null;
 
     const spot = state.spots.find(s => s.id === spotId);
     const oldDriver = state.drivers.find(d => d.id === assignment.driverId);
@@ -506,7 +494,6 @@
     if (!displacedDriver) return null;
 
     // Search for another free spot with lowest ETA for this driver
-    const availableSpots = state.spots.filter(s => s.id !== spotId && (s.status === 'free' || s.status === 'occupied'));
     // Make sure we have at least one free alternative, or free up an adjacent spot for demonstration
     let targetFreeSpot = state.spots.find(s => s.status === 'free');
     if (!targetFreeSpot) {

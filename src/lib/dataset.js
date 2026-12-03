@@ -60,7 +60,13 @@
     return data;
   }
 
-  function paintRect(data, w, h, x0, y0, rw, rh, rgb, seed) {
+  function paintRect(data, bounds, rgb, seed) {
+    const w = bounds.w != null ? bounds.w : PATCH_W;
+    const h = bounds.h != null ? bounds.h : PATCH_H;
+    const x0 = bounds.x0;
+    const y0 = bounds.y0;
+    const rw = bounds.rw;
+    const rh = bounds.rh;
     const x1 = Math.max(0, Math.min(w, x0 + rw));
     const y1 = Math.max(0, Math.min(h, y0 + rh));
     const xs = Math.max(0, x0);
@@ -84,64 +90,106 @@
     return mulRgb(base, g);
   }
 
+  const BODY_COLORS = Object.freeze([
+    [28, 31, 40],     // index 0
+    [36, 24, 26],     // index 1
+    [22, 26, 34],     // index 2
+    [26, 34, 32],     // index 3
+    [34, 24, 28],     // index 4
+    [24, 28, 38],     // index 5
+  ]);
+
+  function baseBodyColor(index) {
+    return BODY_COLORS[index % BODY_COLORS.length];
+  }
+
+  function lightingGain(lighting) {
+    return LIGHTING_GAIN[lighting] != null ? LIGHTING_GAIN[lighting] : 1;
+  }
+
   function carBodyRgb(index, lighting, kind) {
     if (kind === 'white') {
       const pale = [214, 218, 224];
       return lighting === 'night' ? mulRgb(pale, 0.35) : pale;
     }
-    const bodies = [
-      [28, 31, 40],
-      [36, 24, 26],
-      [22, 26, 34],
-      [26, 34, 32],
-      [34, 24, 28],
-      [24, 28, 38],
-    ];
-    const base = bodies[index % bodies.length];
-    const g = LIGHTING_GAIN[lighting] != null ? LIGHTING_GAIN[lighting] : 1;
+    const base = baseBodyColor(index);
+    const g = lightingGain(lighting);
     return mulRgb(base, lighting === 'wet' ? 0.85 : g);
+  }
+
+  function paintNightLights(data, index) {
+    paintRect(data, { x0: 4, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 240 + index);
+    paintRect(data, { x0: PATCH_W - 9, y0: PATCH_H - 8, rw: 5, rh: 3 }, [210, 200, 140], 260 + index);
   }
 
   function paintCar(data, index, lighting, kind) {
     const body = carBodyRgb(index, lighting, kind);
-    paintRect(data, PATCH_W, PATCH_H, 2, 3, PATCH_W - 4, PATCH_H - 6, body, 80 + index);
+    paintRect(data, { x0: 2, y0: 3, rw: PATCH_W - 4, rh: PATCH_H - 6 }, body, 80 + index);
     const windowRgb = lighting === 'night' ? [70, 78, 92] : [46, 53, 68];
-    paintRect(data, PATCH_W, PATCH_H, 4, 7, PATCH_W - 8, 8, windowRgb, 180 + index);
-    if (lighting === 'night') {
-      paintRect(data, PATCH_W, PATCH_H, 4, PATCH_H - 8, 5, 3, [210, 200, 140], 240 + index);
-      paintRect(data, PATCH_W, PATCH_H, PATCH_W - 9, PATCH_H - 8, 5, 3, [210, 200, 140], 260 + index);
+    paintRect(data, { x0: 4, y0: 7, rw: PATCH_W - 8, rh: 8 }, windowRgb, 180 + index);
+    if (lighting === 'night') paintNightLights(data, index);
+    if (lighting === 'wet') paintRect(data, { x0: 6, y0: 16, rw: 8, rh: 3 }, [170, 176, 186], 300 + index);
+  }
+
+  function paintShadow(data, o, lighting, idx) {
+    paintRect(data, { x0: 3, y0: 8, rw: PATCH_W - 8, rh: 14 }, mulRgb(asphaltRgb(lighting), 0.55), 400 + idx);
+    return true;
+  }
+
+  function paintGlare(data, o, lighting, idx) {
+    paintRect(data, { x0: 5, y0: 12, rw: PATCH_W - 10, rh: 4 }, [188, 194, 204], 420 + idx);
+    return true;
+  }
+
+  function paintTiny(data, o, lighting, idx) {
+    paintRect(data, { x0: 8, y0: 11, rw: 8, rh: 10 }, carBodyRgb(idx, lighting, 'dark'), 440 + idx);
+    return true;
+  }
+
+  function paintCamo(data, o, lighting, idx) {
+    const body = mulRgb(asphaltRgb(lighting), 0.88);
+    paintRect(data, { x0: 2, y0: 4, rw: PATCH_W - 4, rh: PATCH_H - 8 }, body, 460 + idx);
+    paintRect(data, { x0: 5, y0: 8, rw: PATCH_W - 10, rh: 5 }, mulRgb(asphaltRgb(lighting), 0.7), 480 + idx);
+    return true;
+  }
+
+  const kindHandlers = Object.freeze({
+    shadow: paintShadow,
+    glare: paintGlare,
+    tiny: paintTiny,
+    camo: paintCamo,
+  });
+
+  function paintSpecialKind(data, o, lighting) {
+    const idx = o.index || 0;
+    const handler = kindHandlers[o.kind];
+    if (handler) {
+      handler(data, o, lighting, idx);
+      return true;
     }
-    if (lighting === 'wet') {
-      paintRect(data, PATCH_W, PATCH_H, 6, 16, 8, 3, [170, 176, 186], 300 + index);
+    return false;
+  }
+
+  function applyGain(data, gain) {
+    if (gain == null || gain === 1) return;
+    for (let i = 0; i < data.length; i += 4) {
+      data[i] = clampByte(data[i] * gain);
+      data[i + 1] = clampByte(data[i + 1] * gain);
+      data[i + 2] = clampByte(data[i + 2] * gain);
     }
   }
 
   function makePatch(opts) {
     const o = opts || {};
     const lighting = o.lighting || 'day';
-    const occupied = !!o.occupied;
     const seed = (o.seed != null ? o.seed : 1) + (o.index || 0) * 31;
     const data = fillRgba(PATCH_W, PATCH_H, asphaltRgb(lighting), seed);
-    if (o.kind === 'shadow') {
-      paintRect(data, PATCH_W, PATCH_H, 3, 8, PATCH_W - 8, 14, mulRgb(asphaltRgb(lighting), 0.55), 400 + (o.index || 0));
-    } else if (o.kind === 'glare') {
-      paintRect(data, PATCH_W, PATCH_H, 5, 12, PATCH_W - 10, 4, [188, 194, 204], 420 + (o.index || 0));
-    } else if (o.kind === 'tiny') {
-      paintRect(data, PATCH_W, PATCH_H, 8, 11, 8, 10, carBodyRgb(o.index || 0, lighting, 'dark'), 440 + (o.index || 0));
-    } else if (o.kind === 'camo') {
-      const body = mulRgb(asphaltRgb(lighting), 0.88);
-      paintRect(data, PATCH_W, PATCH_H, 2, 4, PATCH_W - 4, PATCH_H - 8, body, 460 + (o.index || 0));
-      paintRect(data, PATCH_W, PATCH_H, 5, 8, PATCH_W - 10, 5, mulRgb(asphaltRgb(lighting), 0.7), 480 + (o.index || 0));
-    } else if (occupied) {
+
+    const handled = paintSpecialKind(data, o, lighting);
+    if (!handled && o.occupied) {
       paintCar(data, o.index || 0, lighting, o.kind || 'dark');
     }
-    if (o.gain != null && o.gain !== 1) {
-      for (let i = 0; i < data.length; i += 4) {
-        data[i] = clampByte(data[i] * o.gain);
-        data[i + 1] = clampByte(data[i + 1] * o.gain);
-        data[i + 2] = clampByte(data[i + 2] * o.gain);
-      }
-    }
+    applyGain(data, o.gain);
     return data;
   }
 
@@ -316,24 +364,42 @@
     };
   }
 
+  function computeEstimatesLegacy(items, heu) {
+    return items.map((it) => {
+      const r = heu.estimateOccupiedLegacy(it.cur, it.empty);
+      return { id: it.id, ...(r || { occupied: false, method: 'unknown', confidence: 0 }) };
+    });
+  }
+
+  function computeEstimatesNormalized(items, heu, lighting) {
+    return items.map((it) => {
+      const r = heu.estimateOccupied(it.cur, it.empty, { lighting });
+      return { id: it.id, ...(r || { occupied: false, method: 'unknown', confidence: 0 }) };
+    });
+  }
+
+  function computeEstimatesDefault(items, heu, lighting) {
+    return heu.estimateLot(items, { lighting }).estimates;
+  }
+
+  function computeEstimates(items, mode, scene) {
+    const modeFn = { legacy: computeEstimatesLegacy, normalized: computeEstimatesNormalized }[mode];
+    return modeFn ? modeFn(items, heu, scene.lighting) : computeEstimatesDefault(items, heu, scene.lighting);
+  }
+
+  function spotItemStats(spot, useSamples, heuImpl) {
+    return spotItem(spot, useSamples);
+  }
+
+  function judgeSpotResult(spot, estimated) {
+    return judgeSpot(spot, estimated);
+  }
+
   function evaluateScene(scene, mode) {
     const useSamples = mode !== 'legacy' && mode !== 'normalized';
-    const items = scene.spots.map((s) => spotItem(s, useSamples));
-    let estimates;
-    if (mode === 'legacy') {
-      estimates = items.map((it) => {
-        const r = heu.estimateOccupiedLegacy(it.cur, it.empty);
-        return { id: it.id, ...(r || { occupied: false, method: 'unknown', confidence: 0 }) };
-      });
-    } else if (mode === 'normalized') {
-      estimates = items.map((it) => {
-        const r = heu.estimateOccupied(it.cur, it.empty, { lighting: scene.lighting });
-        return { id: it.id, ...(r || { occupied: false, method: 'unknown', confidence: 0 }) };
-      });
-    } else {
-      estimates = heu.estimateLot(items, { lighting: scene.lighting }).estimates;
-    }
-    const judged = scene.spots.map((s, i) => judgeSpot(s, estimates[i]));
+    const items = scene.spots.map((s) => spotItemStats(s, useSamples, heu));
+    const estimates = computeEstimates(items, mode, scene);
+    const judged = scene.spots.map((s, i) => judgeSpotResult(s, estimates[i]));
     const agree = judged.filter((j) => j.agree).length;
     const n = judged.length;
     return {
@@ -348,16 +414,13 @@
     };
   }
 
-  function rollup(sceneReports) {
+  function aggregateByLighting(sceneReports) {
     const list = Array.isArray(sceneReports) ? sceneReports : [];
     let n = 0;
     let agree = 0;
     let skipped = 0;
     const byLighting = {};
     list.forEach((s) => {
-      // A scene report is only summed when it carries a real pair of counts.
-      // Before this guard a null entry threw, a missing count turned the whole
-      // total into NaN, and numeric strings were concatenated ("012" spots).
       const counts = sceneCounts(s);
       if (!counts) {
         skipped += 1;
@@ -365,7 +428,7 @@
       }
       n += counts.n;
       agree += counts.agree;
-      const key = typeof s.lighting === 'string' && s.lighting ? s.lighting : 'day';
+      const key = s.lighting && typeof s.lighting === 'string' ? s.lighting : 'day';
       if (!byLighting[key]) byLighting[key] = { n: 0, agree: 0, rate: null };
       byLighting[key].n += counts.n;
       byLighting[key].agree += counts.agree;
@@ -374,25 +437,38 @@
       const b = byLighting[k];
       b.rate = b.n ? b.agree / b.n : null;
     });
+    return { n, agree, skipped, byLighting };
+  }
+
+  function rollup(sceneReports) {
+    const list = Array.isArray(sceneReports) ? sceneReports : [];
+    const agg = aggregateByLighting(list);
+    const totalN = agg.n;
+    const totalAgree = agg.agree;
+    const skipped = agg.skipped;
+    const byLighting = agg.byLighting;
+    const rate = totalN ? totalAgree / totalN : null;
+    const wilson = totalN && proto && proto.wilsonInterval ? proto.wilsonInterval(totalAgree, totalN, 1.96) : null;
     return {
-      n,
-      agree,
+      n: totalN,
+      agree: totalAgree,
       skipped,
-      rate: n ? agree / n : null,
-      wilson: n && proto && proto.wilsonInterval ? proto.wilsonInterval(agree, n, 1.96) : null,
+      rate,
+      wilson,
       byLighting,
     };
   }
 
-  // Non-negative integer count from a number or a numeric string; null otherwise.
-  // Blank strings, booleans and arrays are not counts (same rule as compare.js).
-  function countOf(value) {
+  function isNonNegativeInteger(value) {
     if (typeof value === 'string') {
       if (!value.trim()) return null;
       value = Number(value);
     }
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) return null;
-    return value;
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
+  }
+
+  function countOf(value) {
+    return isNonNegativeInteger(value);
   }
 
   function sceneCounts(report) {
