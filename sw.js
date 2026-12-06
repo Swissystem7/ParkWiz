@@ -74,6 +74,8 @@ const ASSETS = [
   // The spot-freed event core (#265). <script src>'d by demo/atidim-board.html;
   // without it the "a bay freed" alert feed is empty on the first offline visit.
   './src/lib/spot-freed.js',
+  // <script src>'d by demo/live-lot.html for the KPI row, filter and bay tiles.
+  './src/lib/live-lot-view.js',
   // Design system (#339): every themed page links these from <head>.
   './src/ui/tokens.css',
   './src/ui/driver.css',

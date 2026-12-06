@@ -7,6 +7,7 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="../src/ui/tokens.css">
 <script src="../src/lib/theme.js"></script>
+<script src="../src/lib/live-lot-view.js"></script>
 <style>
   :root {
     --bg: var(--pw-bg);
@@ -298,6 +299,30 @@
     .spot.claim-me { background: var(--pw-brand); color: var(--pw-on-brand); border-color: var(--pw-brand); box-shadow: 0 0 0 3px var(--pw-surface), 0 0 0 5px var(--pw-brand); }
     .spot.claim-other { background: var(--pw-attn-soft); color: var(--pw-attn); border-color: var(--pw-attn); }
     .role-chip, .user-badge { border-radius: 15px; min-height: 30px; display: inline-flex; align-items: center; }
+
+    /* design/live-lot.html: KPI row, card header with an all / free / taken
+       filter, and bay tiles that show the id, a status tag and the action. */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+    .kpi { background: var(--pw-surface-2); border-radius: var(--pw-radius-md); padding: 12px 14px; border-inline-start: 4px solid var(--pw-line); }
+    .kpi-free { border-inline-start-color: var(--pw-free); }
+    .kpi-occ { border-inline-start-color: var(--pw-taken); }
+    .kpi-rate { border-inline-start-color: var(--pw-brand); }
+    .kpi-lbl { font-size: var(--pw-fs-small); color: var(--muted); font-weight: 600; }
+    .kpi-val { font-family: var(--pw-font-num); font-variant-numeric: tabular-nums; font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+    .kpi-free .kpi-val { color: var(--pw-free); }
+    .kpi-rate .kpi-val { color: var(--pw-brand); }
+    .kpi-sub { font-size: var(--pw-fs-caption); color: var(--muted); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .card-hdr h2 { margin: 0; }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn[aria-pressed="true"] { background: var(--pw-brand); border-color: var(--pw-brand); color: var(--pw-on-brand); }
+    .spot { justify-content: flex-start; }
+    .spot button { margin-top: auto; }
+    .spot-id { font-family: var(--pw-font-num); font-weight: 800; font-size: 1rem; }
+    .spot-tag { font-size: var(--pw-fs-caption); font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--pw-chip); }
+    .spot.claim-me .spot-tag { background: rgba(255, 255, 255, .18); }
+    .grid-empty { grid-column: 1 / -1; }
+    @media (prefers-reduced-motion: reduce) { .spot:hover { transform: none; } .alert { animation: none; } }
 </style>
 </head>
 <body>
@@ -353,7 +378,33 @@
       <select id="lots"></select>
     </label>
 
+    <section class="kpis" aria-label="מדדי תפוסה">
+      <div class="kpi kpi-free">
+        <div class="kpi-lbl">מקומות פנויים</div>
+        <div class="kpi-val" id="kpiFree">0</div>
+        <div class="kpi-sub" id="kpiFreeSub">מתוך 0 מקומות</div>
+      </div>
+      <div class="kpi kpi-occ">
+        <div class="kpi-lbl">מקומות תפוסים</div>
+        <div class="kpi-val" id="kpiOcc">0</div>
+        <div class="kpi-sub" id="kpiOccSub">0 נהגים בדרך</div>
+      </div>
+      <div class="kpi kpi-rate">
+        <div class="kpi-lbl">אחוז תפוסה</div>
+        <div class="kpi-val" id="kpiRate">0%</div>
+        <div class="kpi-sub">לפי דיווח מנהל החניון</div>
+      </div>
+    </section>
+
     <div id="alerts" aria-live="polite"></div>
+    <div class="card-hdr">
+      <h2>מקומות בחניון</h2>
+      <div class="filter-group" role="group" aria-label="סינון מקומות">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">הכל (<span id="cntAll">0</span>)</button>
+        <button type="button" class="filter-btn" data-filter="free" aria-pressed="false">פנויים (<span id="cntFree">0</span>)</button>
+        <button type="button" class="filter-btn" data-filter="occ" aria-pressed="false">תפוסים (<span id="cntOcc">0</span>)</button>
+      </div>
+    </div>
     <div class="grid" id="grid"></div>
     <p class="muted" id="status" style="margin-top:14px"></p>
   </section>
@@ -363,6 +414,8 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const roleHe = { driver: 'נהג', manager: 'מנהל חניון' };
+  const viewLib = window.ParkWizLiveLotView;
+  let filter = 'all';
   let session = JSON.parse(sessionStorage.getItem('parkwiz-session') || 'null');
   let lotId = '';
   let since = -1;
@@ -398,15 +451,43 @@
     while (els.alerts.children.length > 3) els.alerts.lastChild.remove();
   }
 
+  function renderSummary(spots) {
+    const sum = viewLib.summarize(spots);
+    byId('kpiFree').textContent = sum.free;
+    byId('kpiFreeSub').textContent = `מתוך ${sum.total} מקומות`;
+    byId('kpiOcc').textContent = sum.occupied;
+    byId('kpiOccSub').textContent = `${sum.enRoute} נהגים בדרך`;
+    byId('kpiRate').textContent = `${sum.rate}%`;
+    byId('cntAll').textContent = sum.total;
+    byId('cntFree').textContent = sum.free;
+    byId('cntOcc').textContent = sum.occupied;
+  }
+
   function render() {
+    // Polling re-renders every 2s; keep keyboard focus on the same bay's button.
+    const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.spot : undefined;
     els.grid.textContent = '';
     if (!view) return;
-    for (const s of view.spots) {
+    renderSummary(view.spots);
+    const shown = view.spots.filter((s) => viewLib.matchesFilter(s, filter));
+    if (!shown.length) {
+      const empty = Object.assign(document.createElement('p'), { className: 'pw-empty grid-empty' });
+      empty.textContent = view.spots.length ? 'אין מקומות שמתאימים לסינון' : 'אין עדיין מקומות בחניון הזה';
+      els.grid.appendChild(empty);
+    }
+    for (const s of shown) {
+      const sv = viewLib.spotView(s);
       const div = document.createElement('div');
-      div.className = `spot ${s.occupied ? 'occupied' : 'free'}${s.claim ? ` claim-${s.claim}` : ''}`;
-      const label = s.occupied ? 'תפוס' : s.claim === 'me' ? 'שמור לך' : s.claim === 'other' ? 'נהג בדרך' : 'פנוי';
-      div.textContent = `${s.id}\n${label}\n`;
+      div.className = sv.cls;
+      div.setAttribute('role', 'group');
+      div.setAttribute('aria-label', sv.ariaLabel);
+      div.append(
+        Object.assign(document.createElement('span'), { className: 'spot-id', textContent: sv.id }),
+        Object.assign(document.createElement('span'), { className: 'spot-tag', textContent: sv.label }),
+      );
       const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.spot = sv.id;
       const path = `/api/lots/${lotId}/spots/${encodeURIComponent(s.id)}`;
       if (session.user.role === 'manager' && view.mine) {
         btn.textContent = s.occupied ? 'סמן פנוי' : 'סמן תפוס';
@@ -420,6 +501,18 @@
       }
       els.grid.appendChild(div);
     }
+    if (focused !== undefined) {
+      const again = [...els.grid.querySelectorAll('button[data-spot]')].find((b) => b.dataset.spot === focused);
+      if (again) again.focus();
+    }
+  }
+
+  for (const b of document.querySelectorAll('.filter-btn')) {
+    b.onclick = () => {
+      filter = viewLib.normalizeFilter(b.dataset.filter);
+      for (const o of document.querySelectorAll('.filter-btn')) o.setAttribute('aria-pressed', String(o === b));
+      render();
+    };
   }
 
   const errorsHe = { CLAIMED: 'נהג אחר כבר בדרך למקום הזה', OCCUPIED: 'המקום נתפס בינתיים', STALE_VERSION: 'החניון השתנה — מרענן' };
