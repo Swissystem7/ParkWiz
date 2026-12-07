@@ -314,7 +314,7 @@
     .kpi-sub { font-size: var(--pw-fs-caption); color: var(--muted); }
     .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
     .card-hdr h2 { margin: 0; }
-    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; min-width: 0; }
     .filter-btn[aria-pressed="true"] { background: var(--pw-brand); border-color: var(--pw-brand); color: var(--pw-on-brand); }
     .spot { justify-content: flex-start; }
     .spot button { margin-top: auto; }
@@ -399,11 +399,11 @@
     <div id="alerts" aria-live="polite"></div>
     <div class="card-hdr">
       <h2>מקומות בחניון</h2>
-      <div class="filter-group" role="group" aria-label="סינון מקומות">
+      <fieldset class="filter-group" aria-label="סינון מקומות">
         <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">הכל (<span id="cntAll">0</span>)</button>
         <button type="button" class="filter-btn" data-filter="free" aria-pressed="false">פנויים (<span id="cntFree">0</span>)</button>
         <button type="button" class="filter-btn" data-filter="occ" aria-pressed="false">תפוסים (<span id="cntOcc">0</span>)</button>
-      </div>
+      </fieldset>
     </div>
     <div class="grid" id="grid"></div>
     <p class="muted" id="status" style="margin-top:14px"></p>

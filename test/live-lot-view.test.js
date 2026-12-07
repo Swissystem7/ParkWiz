@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 const view = require('../src/lib/live-lot-view.js');
 
 const root = path.join(__dirname, '..');
@@ -58,7 +59,15 @@ test('live-lot page loads the view module and has the design sections', () => {
   const filters = html.match(/class="filter-btn" data-filter="(all|free|occ)" aria-pressed="(true|false)"/g);
   assert.equal(filters.length, 3);
   assert.equal(filters.filter((f) => f.includes('"true"')).length, 1, 'exactly one filter starts pressed');
-  assert.match(html, /role="group" aria-label="סינון מקומות"/);
+  assert.match(html, /<fieldset class="filter-group" aria-label="סינון מקומות">/);
   assert.doesNotMatch(html, /div\.textContent = `\$\{s\.id\}\\n/, 'bay text is structured, not newline-joined');
   assert.match(read('sw.js'), /'\.\/src\/lib\/live-lot-view\.js'/, 'precached for offline');
+});
+
+test('browser load: without CommonJS the helpers attach to the global object', () => {
+  const sandbox = {};
+  vm.runInNewContext(read('src/lib/live-lot-view.js'), sandbox);
+  const api = sandbox.ParkWizLiveLotView;
+  assert.equal(typeof api.spotView, 'function');
+  assert.equal(api.summarize([{ occupied: true }, {}]).rate, 50);
 });

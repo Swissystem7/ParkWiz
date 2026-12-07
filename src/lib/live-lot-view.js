@@ -28,8 +28,8 @@
   // Counts for the KPI row. "free" means nobody is parked there, claimed or not.
   function summarize(spots) {
     var list = Array.isArray(spots) ? spots : [];
-    var total = 0, occupied = 0, enRoute = 0;
-    for (var i = 0; i < list.length; i++) {
+    var total = 0, occupied = 0, enRoute = 0, i;
+    for (i = 0; i < list.length; i++) {
       if (!list[i]) continue;
       total++;
       if (list[i].occupied) occupied++;
