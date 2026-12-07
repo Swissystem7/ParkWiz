@@ -66,7 +66,9 @@ test('live-lot page loads the view module and has the design sections', () => {
 
 test('browser load: without CommonJS the helpers attach to the global object', () => {
   const sandbox = {};
-  vm.runInNewContext(read('src/lib/live-lot-view.js'), sandbox);
+  // Absolute filename so V8 coverage attributes this run to the real source file.
+  const file = path.join(root, 'src/lib/live-lot-view.js');
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: file });
   const api = sandbox.ParkWizLiveLotView;
   assert.equal(typeof api.spotView, 'function');
   assert.equal(api.summarize([{ occupied: true }, {}]).rate, 50);
