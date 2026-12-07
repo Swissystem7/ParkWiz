@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ParkWiz — מסך חניון חי | פארק עתידים בניין 6</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../src/ui/tokens.css">
+<script src="../src/lib/theme.js"></script>
+<style>
+  /* Pilot live-lot screen, built on the Claude Design tokens in
+     src/ui/tokens.css (design/parkwiz-2026-11-04/ParkWiz.dc.html): white 20px
+     cards on the grey-green surface, 44px tap targets, status colours
+     free = green dashed, occupied = grey, stale (> 60s) = amber attention.
+     Logical properties only, so the layout follows dir="rtl". */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--pw-bg);
+    color: var(--pw-ink);
+    font: var(--pw-fs-body)/1.5 var(--pw-font);
+  }
+  .wrap { max-width: 1180px; margin-inline: auto; padding: var(--pw-space-4) var(--pw-space-4) var(--pw-space-7); }
+  :focus-visible { outline: none; box-shadow: var(--pw-focus); }
+
+  header.top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pw-space-3);
+    background: var(--pw-surface); border-radius: var(--pw-radius-card); padding: var(--pw-space-3) var(--pw-space-5);
+    margin-block-end: var(--pw-space-4);
+  }
+  .brand-group, .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--pw-space-2); }
+  .brand-logo { display: inline-flex; align-items: center; min-height: var(--pw-control); color: var(--pw-brand); font-weight: 700; font-size: var(--pw-fs-h2); text-decoration: none; }
+  .site-chip { background: var(--pw-chip); color: var(--pw-ink); }
+  .live-dot { animation: pwPulse 1.8s var(--pw-ease) infinite; }
+  @keyframes pwPulse { 50% { opacity: .55; } }
+
+  .notice {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--pw-space-2) var(--pw-space-3);
+    background: var(--pw-attn-soft); color: var(--pw-ink); border: 1px dashed var(--pw-attn);
+    border-radius: var(--pw-radius-md); padding: var(--pw-space-3) var(--pw-space-4);
+    margin: 0 0 var(--pw-space-4); font-size: var(--pw-fs-small);
+  }
+  .notice strong { color: var(--pw-attn); }
+  .notice .pw-tag-demo { color: var(--pw-attn); }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--pw-space-3); margin-block-end: var(--pw-space-4); }
+  .kpi { background: var(--pw-surface); border-radius: var(--pw-radius-lg); padding: var(--pw-space-4); display: flex; flex-direction: column; gap: 2px; }
+  .kpi-lbl { font-size: var(--pw-fs-small); font-weight: 500; color: var(--pw-muted); }
+  .kpi-val { font-size: var(--pw-fs-h1); font-weight: 700; line-height: 1.2; }
+  .kpi-sub { font-size: var(--pw-fs-caption); font-weight: 500; color: var(--pw-muted); }
+  .kpi-free .kpi-val { color: var(--pw-free); }
+  .kpi-occ .kpi-val { color: var(--pw-taken); }
+  .kpi-stale .kpi-val { color: var(--pw-attn); }
+  .kpi-rate .kpi-val { color: var(--pw-brand); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--pw-space-4); align-items: start; }
+  .side { display: flex; flex-direction: column; gap: var(--pw-space-4); }
+  .card { background: var(--pw-surface); border-radius: var(--pw-radius-card); padding: var(--pw-space-5); }
+  .card-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--pw-space-2) var(--pw-space-3); margin-block-end: var(--pw-space-4); }
+  .card h1, .card h2 { margin: 0; font-size: var(--pw-fs-h2); font-weight: 600; }
+
+  fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+  .filters { display: flex; flex-wrap: wrap; gap: var(--pw-space-2); }
+  .filters button {
+    min-height: var(--pw-control); padding: 0 var(--pw-space-4); border-radius: var(--pw-radius-md);
+    border: 1.5px solid var(--pw-line); background: var(--pw-surface); color: var(--pw-ink);
+    font: 600 var(--pw-fs-small)/1.2 var(--pw-font); cursor: pointer;
+    transition: background var(--pw-dur) var(--pw-ease), border-color var(--pw-dur) var(--pw-ease);
+  }
+  .filters button:hover { border-color: var(--pw-brand); }
+  .filters button[aria-pressed="true"] { background: var(--pw-brand); border-color: var(--pw-brand); color: var(--pw-on-brand); }
+
+  .lot { background: var(--pw-bg); border-radius: var(--pw-radius-lg); padding: var(--pw-space-4); display: flex; flex-direction: column; gap: var(--pw-space-3); }
+  .lane { margin: 0; text-align: center; font-size: var(--pw-fs-caption); font-weight: 500; color: var(--pw-muted); }
+  .aisle { border-block: 1px dashed var(--pw-line); padding-block: var(--pw-space-2); }
+  .bays { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--pw-space-2); }
+  .bay {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: 76px; padding: var(--pw-space-2) 4px; border-radius: var(--pw-radius-md);
+    border: 1.5px solid transparent; font: inherit; cursor: pointer;
+    transition: transform var(--pw-dur) var(--pw-ease), background var(--pw-dur) var(--pw-ease);
+  }
+  .bay:active { transform: scale(.97); }
+  .bay-id { font-family: var(--pw-font-num); font-variant-numeric: tabular-nums; font-size: var(--pw-fs-small); font-weight: 700; direction: ltr; }
+  .bay-tag { font-size: var(--pw-fs-caption); font-weight: 600; }
+  .bay-age { font-size: 11px; font-weight: 500; opacity: .85; }
+  .bay.free { background: var(--pw-free-soft); color: var(--pw-free); border: 1.5px dashed var(--pw-free); }
+  .bay.occupied { background: var(--pw-taken-soft); color: var(--pw-taken); }
+  .bay.stale { background: var(--pw-attn-soft); color: var(--pw-attn); border-color: var(--pw-attn); }
+  .bay.stale .bay-tag::before { content: '⚠ '; }
+  .bay[hidden] { display: none; }
+  .empty { margin: 0; }
+  .empty[hidden] { display: none; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: var(--pw-space-2); margin: var(--pw-space-3) 0 0; padding: 0; list-style: none; }
+  .hint { margin: var(--pw-space-3) 0 0; font-size: var(--pw-fs-small); color: var(--pw-muted); }
+  .sim { display: flex; flex-wrap: wrap; gap: var(--pw-space-2); margin-block-start: var(--pw-space-4); padding-block-start: var(--pw-space-4); border-block-start: 1px solid var(--pw-line); }
+  .sim .pw-btn { min-height: var(--pw-control); padding: 0 var(--pw-space-4); font-size: var(--pw-fs-small); }
+
+  .feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--pw-space-2); max-height: 260px; overflow-y: auto; }
+  .feed li { display: flex; justify-content: space-between; align-items: center; gap: var(--pw-space-2); background: var(--pw-bg); border-radius: var(--pw-radius-md); padding: var(--pw-space-2) var(--pw-space-3); font-size: var(--pw-fs-small); animation: pwRise var(--pw-dur) var(--pw-ease); }
+  .feed .ev-free { color: var(--pw-free); font-weight: 600; }
+  .feed .ev-occupied { color: var(--pw-taken); font-weight: 600; }
+  .feed .ev-stale { color: var(--pw-attn); font-weight: 600; }
+  .feed time { font-family: var(--pw-font-num); font-variant-numeric: tabular-nums; font-size: var(--pw-fs-caption); color: var(--pw-muted); direction: ltr; }
+
+  /* privacy panel: the design's "זרימת נתונים ופרטיות" section, stacked */
+  .flow { list-style: none; margin: 0 0 var(--pw-space-4); padding: 0; display: flex; flex-direction: column; gap: var(--pw-space-2); }
+  .flow li { background: var(--pw-bg); border-radius: var(--pw-radius-lg); padding: var(--pw-space-3) var(--pw-space-4); display: grid; grid-template-columns: auto 1fr; gap: 0 var(--pw-space-3); }
+  .flow li:last-child { background: var(--pw-brand-soft); color: var(--pw-brand); }
+  .flow .step { grid-row: span 2; align-self: center; font-size: var(--pw-fs-caption); font-weight: 600; color: var(--pw-muted); }
+  .flow .flow-title { font-weight: 700; }
+  .flow .flow-desc { font-size: var(--pw-fs-small); color: var(--pw-muted); }
+  .flow li:last-child .step, .flow li:last-child .flow-desc { color: var(--pw-brand); }
+  .data-rules { display: flex; flex-direction: column; gap: var(--pw-space-3); margin-block-end: var(--pw-space-4); }
+  .data-rules h3 { margin: 0 0 var(--pw-space-2); font-size: var(--pw-fs-small); font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--pw-space-2); margin: 0; padding: 0; list-style: none; }
+  .chip-never { background: var(--pw-taken-soft); color: var(--pw-ink); text-decoration: line-through; }
+  .payload-lbl { margin: 0 0 var(--pw-space-2); font-size: var(--pw-fs-small); color: var(--pw-muted); }
+  .payload { margin: 0; background: var(--pw-bg); border-radius: var(--pw-radius-md); padding: var(--pw-space-3); font: 500 var(--pw-fs-small)/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--pw-brand); direction: ltr; text-align: left; overflow-x: auto; }
+  .sign { margin-block-start: var(--pw-space-4); border: 3px solid var(--pw-ink); border-radius: 14px; padding: var(--pw-space-4); text-align: center; display: flex; flex-direction: column; align-items: center; gap: var(--pw-space-2); }
+  .sign-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--pw-brand-soft); color: var(--pw-brand); display: inline-flex; align-items: center; justify-content: center; }
+  .sign strong { font-size: var(--pw-fs-h2); line-height: 1.35; text-wrap: balance; }
+  .sign span { font-size: var(--pw-fs-small); font-weight: 600; color: var(--pw-muted); }
+  .status-line { margin: var(--pw-space-3) 0 0; font-size: var(--pw-fs-caption); font-weight: 500; color: var(--pw-muted); }
+
+  /* desktop → tablet: sidebar drops under the lot */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* phone: 4 bays a row, tighter cards, full-width filter buttons */
+  @media (max-width: 600px) {
+    .wrap { padding: var(--pw-space-3) var(--pw-space-3) var(--pw-space-6); }
+    header.top, .card { padding: var(--pw-space-4); }
+    .bays { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .filters { width: 100%; }
+    .filters button { flex: 1 1 auto; }
+    .kpi-val { font-size: var(--pw-fs-h2); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-dot, .feed li { animation: none; }
+    .bay { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand-group">
+      <a href="./atidim.html" class="brand-logo">ParkWiz</a>
+      <span class="pw-chip site-chip">פארק עתידים · בניין 6</span>
+      <span class="pw-chip pw-chip-free" id="livePill"><span class="live-dot">שידור חי</span></span>
+    </div>
+    <nav class="top-actions" aria-label="קישורים">
+      <a href="./atidim.html" class="pw-btn pw-btn-ghost">לוח המנהל</a>
+      <a href="../pilot-atidim.html" class="pw-btn pw-btn-ghost">תוכנית הפיילוט</a>
+      <button type="button" class="pw-theme-toggle" data-theme-toggle aria-label="החלף ערכת נושא">🌓</button>
+    </nav>
+  </header>
+
+  <p class="notice"><span class="pw-tag-demo">הדגמה</span><span><strong>מוקאפ פיילוט:</strong> 16 מקומות מדומים בדפדפן, בלי מצלמה ובלי שרת. מקום שלא דווח עליו יותר מ-60 שניות מסומן «לא עודכן» ולא נספר כפנוי.</span></p>
+
+  <section class="kpis" aria-label="מדדי תפוסה">
+    <div class="kpi kpi-free"><span class="kpi-lbl">פנויים כעת</span><span class="kpi-val pw-num" id="kpiFree">0</span><span class="kpi-sub" id="kpiFreeSub">מתוך 16 מקומות</span></div>
+    <div class="kpi kpi-occ"><span class="kpi-lbl">תפוסים</span><span class="kpi-val pw-num" id="kpiOcc">0</span><span class="kpi-sub">דיווח מהדקה האחרונה</span></div>
+    <div class="kpi kpi-stale"><span class="kpi-lbl">לא עודכנו (&gt; 60 שנ׳)</span><span class="kpi-val pw-num" id="kpiStale">0</span><span class="kpi-sub">לא נספרים כפנויים</span></div>
+    <div class="kpi kpi-rate"><span class="kpi-lbl">אחוז תפוסה</span><span class="kpi-val pw-num" id="kpiRate">—</span><span class="kpi-sub">מתוך המקומות המעודכנים</span></div>
+  </section>
+
+  <div class="layout">
+    <main class="card" aria-labelledby="lotTitle">
+      <div class="card-hdr">
+        <h1 id="lotTitle">מפת מקומות חיה · בניין 6</h1>
+        <fieldset class="filters" aria-label="סינון מקומות">
+          <button type="button" data-filter="all" aria-pressed="true">הכול (<span class="pw-num" data-count="total">16</span>)</button>
+          <button type="button" data-filter="free" aria-pressed="false">פנויים (<span class="pw-num" data-count="free">0</span>)</button>
+          <button type="button" data-filter="occupied" aria-pressed="false">תפוסים (<span class="pw-num" data-count="occupied">0</span>)</button>
+          <button type="button" data-filter="stale" aria-pressed="false">לא עודכנו (<span class="pw-num" data-count="stale">0</span>)</button>
+        </fieldset>
+      </div>
+
+      <div class="lot">
+        <p class="lane">שורה צפונית · כניסה משער 2</p>
+        <fieldset class="bays" id="rowNorth" aria-label="שורה צפונית"></fieldset>
+        <p class="lane aisle">נתיב נסיעה · יציאה ←</p>
+        <fieldset class="bays" id="rowSouth" aria-label="שורה דרומית"></fieldset>
+        <p class="lane">שורה דרומית · צמוד לבניין 6</p>
+        <div class="pw-empty empty" id="emptyState" hidden>
+          <span class="pw-empty-title">אין מקומות במצב הזה</span>
+          <span>בחרו סינון אחר כדי לראות את שאר המקומות.</span>
+        </div>
+      </div>
+
+      <ul class="legend" aria-label="מקרא">
+        <li class="pw-chip pw-chip-free">פנוי</li>
+        <li class="pw-chip pw-chip-taken">תפוס</li>
+        <li class="pw-chip pw-chip-attn">⚠ לא עודכן מעל 60 שנ׳</li>
+      </ul>
+      <p class="hint">לחיצה על מקום מדמה דיווח חדש מהמצלמה (פנוי ⇄ תפוס) ומרעננת אותו.</p>
+
+      <div class="sim">
+        <button type="button" class="pw-btn pw-btn-secondary" id="simArrive">הדמיית כניסת רכב</button>
+        <button type="button" class="pw-btn pw-btn-secondary" id="simDepart">הדמיית יציאת רכב</button>
+        <button type="button" class="pw-btn pw-btn-secondary" id="simCamera" aria-pressed="false">ניתוק המצלמה הדרומית</button>
+        <button type="button" class="pw-btn pw-btn-ghost" id="simReset">איפוס</button>
+      </div>
+      <p class="status-line" id="statusLine" aria-live="polite"></p>
+    </main>
+
+    <aside class="side">
+      <section class="card" aria-labelledby="feedTitle">
+        <div class="card-hdr"><h2 id="feedTitle">אירועים אחרונים</h2><span class="pw-tag-demo">מדומה</span></div>
+        <ul class="feed" id="feed" aria-live="polite"></ul>
+      </section>
+
+      <section class="card" id="privacy" aria-labelledby="privacyTitle">
+        <div class="card-hdr"><h2 id="privacyTitle">פרטיות וזרימת נתונים</h2></div>
+        <ol class="flow">
+          <li><span class="step">1</span><span class="flow-title">מצלמה</span><span class="flow-desc">הווידאו לא יוצא מהמכשיר ולא נשמר</span></li>
+          <li><span class="step">2</span><span class="flow-title">עיבוד קצה</span><span class="flow-desc">קובע לכל מקום פנוי או תפוס, מקומית</span></li>
+          <li><span class="step">3</span><span class="flow-title">API</span><span class="flow-desc">מקבל מזהה מקום ומצב בלבד, ומוסיף שעת קבלה</span></li>
+          <li><span class="step">4</span><span class="flow-title">נהג</span><span class="flow-desc">מקומות פנויים, הקצאה והנחיה</span></li>
+        </ol>
+        <div class="data-rules">
+          <div>
+            <h3>יוצא מהמצלמה</h3>
+            <ul class="chips"><li class="pw-chip pw-chip-free">מזהה מקום</li><li class="pw-chip pw-chip-free">פנוי / תפוס</li></ul>
+          </div>
+          <div>
+            <h3>לא יוצא לעולם</h3>
+            <ul class="chips"><li class="pw-chip chip-never">תמונות</li><li class="pw-chip chip-never">פנים</li><li class="pw-chip chip-never">לוחיות רישוי</li></ul>
+          </div>
+        </div>
+        <p class="payload-lbl">הדיווח האחרון כפי שיצא מהמכשיר:</p>
+        <pre class="payload" id="payload">{}</pre>
+        <div class="sign">
+          <span class="sign-icon" aria-hidden="true"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="13" height="10" rx="2"></rect><path d="M16 11l5-3v8l-5-3z"></path></svg></span>
+          <strong>ספירת חניות פנויות, ללא זיהוי, ללא שמירת וידאו</strong>
+          <span>שלט פרטיות ליד המצלמות · ParkWiz</span>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script src="../src/lib/live-lot-status.js"></script>
+<script>
+(() => {
+  const L = globalThis.ParkWizLiveLot;
+  const byId = (id) => document.getElementById(id);
+  const HEARTBEAT_MS = 2000;
+  // Seed: 16 bays (B6-01..B6-16). B6-13 starts with a report 95 s old so the
+  // stale state is visible without waiting a minute.
+  const SEED = [
+    ['B6-01', 'occupied'], ['B6-02', 'occupied'], ['B6-03', 'occupied'], ['B6-04', 'free'],
+    ['B6-05', 'occupied'], ['B6-06', 'occupied'], ['B6-07', 'free'], ['B6-08', 'free'],
+    ['B6-09', 'occupied'], ['B6-10', 'free'], ['B6-11', 'occupied'], ['B6-12', 'free'],
+    ['B6-13', 'occupied'], ['B6-14', 'free'], ['B6-15', 'occupied'], ['B6-16', 'occupied'],
+  ];
+  let bays = [];
+  let filter = 'all';
+  let southOffline = false;
+
+  function reset() {
+    const now = Date.now();
+    southOffline = false;
+    bays = SEED.map(([id, status], i) => ({
+      id, status, row: i < 8 ? 'north' : 'south',
+      online: id !== 'B6-13',
+      ts: id === 'B6-13' ? now - 95 * 1000 : now - (i % 5) * 7000,
+    }));
+    byId('feed').textContent = '';
+    byId('payload').textContent = '{}';
+    render();
+  }
+
+  function logEvent(state, text) {
+    const li = document.createElement('li');
+    const span = Object.assign(document.createElement('span'), { className: `ev-${state}`, textContent: text });
+    const time = document.createElement('time');
+    const now = new Date();
+    time.dateTime = now.toISOString();
+    time.textContent = now.toLocaleTimeString('he-IL', { hour12: false });
+    li.append(span, time);
+    const feed = byId('feed');
+    feed.prepend(li);
+    while (feed.children.length > 8) feed.lastChild.remove();
+  }
+
+  // One report from the edge device: only id + status leave it; the screen
+  // stamps the receive time.
+  function report(bay, status) {
+    bay.status = status;
+    bay.online = true;
+    bay.ts = Date.now();
+    byId('payload').textContent = JSON.stringify(L.edgePayload(bay), null, 2);
+    logEvent(bay.status, bay.status === 'free' ? `מקום ${bay.id} התפנה` : `רכב נכנס למקום ${bay.id}`);
+    render();
+  }
+
+  function tile(bay, now) {
+    const state = L.bayState(bay, now);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `bay ${state}`;
+    btn.dataset.id = bay.id;
+    btn.setAttribute('aria-label', L.bayAriaLabel(bay, now));
+    btn.hidden = filter !== 'all' && filter !== state;
+    const age = state === 'stale' ? L.ageLabel(L.ageMs(bay, now)) : '';
+    for (const [cls, text] of [['bay-id', bay.id], ['bay-tag', L.LABELS[state]], ['bay-age', age]]) {
+      if (text) btn.append(Object.assign(document.createElement('span'), { className: cls, textContent: text }));
+    }
+    btn.addEventListener('click', () => report(bay, bay.status === 'free' ? 'occupied' : 'free'));
+    return btn;
+  }
+
+  function render() {
+    const now = Date.now();
+    const focusedId = document.activeElement?.dataset?.id ?? null;
+    const rows = { north: byId('rowNorth'), south: byId('rowSouth') };
+    rows.north.textContent = '';
+    rows.south.textContent = '';
+    for (const bay of bays) rows[bay.row].append(tile(bay, now));
+    if (focusedId) {
+      const again = document.querySelector(`.bay[data-id="${focusedId}"]`);
+      if (again && !again.hidden) again.focus();
+    }
+
+    const s = L.summarize(bays, now);
+    byId('kpiFree').textContent = s.free;
+    byId('kpiFreeSub').textContent = `מתוך ${s.total} מקומות`;
+    byId('kpiOcc').textContent = s.occupied;
+    byId('kpiStale').textContent = s.stale;
+    byId('kpiRate').textContent = s.rate === null ? '—' : `${s.rate}%`;
+    for (const el of document.querySelectorAll('[data-count]')) el.textContent = s[el.dataset.count];
+    byId('emptyState').hidden = L.filterBays(bays, filter, now).length > 0;
+
+    const pill = byId('livePill');
+    pill.className = `pw-chip ${s.stale ? 'pw-chip-attn' : 'pw-chip-free'}`;
+    pill.firstElementChild.textContent = s.stale ? `שידור חי · ${s.stale} לא עודכנו` : 'שידור חי';
+    byId('statusLine').textContent = southOffline
+      ? 'המצלמה הדרומית מנותקת: מקומותיה יסומנו «לא עודכן» אחרי 60 שניות בלי דיווח.'
+      : '';
+  }
+
+  // Heartbeat: every online bay re-reports its current status (no change, so
+  // no feed line); bays behind a disconnected camera stop reporting and go
+  // stale once their last report is older than 60 s.
+  function heartbeat() {
+    const now = Date.now();
+    for (const bay of bays) {
+      if (bay.online && !(southOffline && bay.row === 'south')) bay.ts = now;
+    }
+    render();
+  }
+
+  function pickRandom(list) { return list[Math.floor(Math.random() * list.length)]; }
+  function simulate(fromState, toStatus) {
+    const now = Date.now();
+    const pool = bays.filter((b) => L.bayState(b, now) === fromState && !(southOffline && b.row === 'south'));
+    if (pool.length) report(pickRandom(pool), toStatus);
+  }
+
+  for (const btn of document.querySelectorAll('[data-filter]')) {
+    btn.addEventListener('click', () => {
+      filter = btn.dataset.filter;
+      for (const b of document.querySelectorAll('[data-filter]')) b.setAttribute('aria-pressed', String(b === btn));
+      render();
+    });
+  }
+  byId('simArrive').addEventListener('click', () => simulate('free', 'occupied'));
+  byId('simDepart').addEventListener('click', () => simulate('occupied', 'free'));
+  byId('simCamera').addEventListener('click', (e) => {
+    southOffline = !southOffline;
+    e.currentTarget.setAttribute('aria-pressed', String(southOffline));
+    e.currentTarget.textContent = southOffline ? 'חיבור המצלמה הדרומית' : 'ניתוק המצלמה הדרומית';
+    logEvent(southOffline ? 'stale' : 'free', southOffline ? 'המצלמה הדרומית התנתקה' : 'המצלמה הדרומית חזרה');
+    render();
+  });
+  byId('simReset').addEventListener('click', () => {
+    const cam = byId('simCamera');
+    cam.setAttribute('aria-pressed', 'false');
+    cam.textContent = 'ניתוק המצלמה הדרומית';
+    reset();
+  });
+
+  reset();
+  setInterval(heartbeat, HEARTBEAT_MS);
+})();
+</script>
+</body>
+</html>
