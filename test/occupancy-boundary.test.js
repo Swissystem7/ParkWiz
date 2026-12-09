@@ -39,7 +39,7 @@ test('uncertain, low/missing/non-finite confidence, bad state => unknown', () =>
   for (const c of cases) assert.equal(B.serializeCell(c, { now: T0 }).status, 'unknown', JSON.stringify(c));
 });
 
-test('missing, unparseable or future timestamp => unknown', () => {
+test('missing, unparsable or future timestamp => unknown', () => {
   for (const ts of [undefined, '', 'not-a-date', iso(T0 + 1)]) {
     const cell = B.serializeCell({ id: 'A-01', status: 'free', confidence: 1, ts }, { now: T0 });
     assert.equal(cell.status, 'unknown');
