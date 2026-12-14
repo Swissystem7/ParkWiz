@@ -85,3 +85,29 @@ test("returns null for invalid txPower values (non-finite)", () => {
 	assert.strictEqual(rssiToApproxDistance(-70, null, 3.4), null);
 	assert.strictEqual(rssiToApproxDistance(-70, "-59", 3.4), null);
 });
+
+test("returns null when the power computation overflows to a non-finite distance", () => {
+	assert.strictEqual(rssiToApproxDistance(-70, 1e9, 0.001), null);
+	assert.strictEqual(rssiToApproxDistance(-59, Number.MAX_VALUE, 1), null);
+	assert.strictEqual(rssiToApproxDistance(-1e308), null);
+});
+
+test("rounds the clamped distance to two decimal places", () => {
+	const cases = [-65, -72, -80, -90];
+	for (const rssi of cases) {
+		const raw = 10 ** ((-59 - rssi) / (10 * 3.4));
+		const expected = Math.round(Math.min(50, Math.max(0.1, raw)) * 100) / 100;
+		const actual = rssiToApproxDistance(rssi);
+		assert.strictEqual(actual, expected);
+		assert.ok(Math.abs(actual * 100 - Math.round(actual * 100)) < 1e-9);
+	}
+	assert.strictEqual(rssiToApproxDistance(-70), 2.11);
+	assert.strictEqual(rssiToApproxDistance(-85), 5.82);
+});
+
+test("clamps results to the 0.1 m minimum and the 50 m maximum at the extremes", () => {
+	assert.strictEqual(rssiToApproxDistance(-1), 0.1);
+	assert.strictEqual(rssiToApproxDistance(-30, -59, 3.4), 0.14);
+	assert.strictEqual(rssiToApproxDistance(-120), 50);
+	assert.strictEqual(rssiToApproxDistance(-100, -40, 2), 50);
+});
