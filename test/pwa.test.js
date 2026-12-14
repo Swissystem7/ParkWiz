@@ -17,6 +17,12 @@ test('manifest is a Hebrew RTL field install, not a live parking engine', () => 
   assert.match(manifest.description, /ספירת פקח/);
 });
 
+test('service worker source parses (a duplicate declaration would stop it registering)', () => {
+  const vm = require('node:vm');
+  assert.doesNotThrow(() => new vm.Script(sw, { filename: 'sw.js' }));
+  assert.equal(sw.match(/^const CACHE = /gm).length, 1, 'exactly one CACHE version');
+});
+
 test('service worker caches the field shell and not a third-party CDN', () => {
   const assetsBlock = sw.slice(sw.indexOf('const ASSETS'), sw.indexOf('];') + 2);
   assert.match(assetsBlock, /pilot-compare\.html/);
