@@ -5,12 +5,11 @@ const cmp = require('../src/lib/compare');
 
 const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 
+// Remove whatever a test installed, then put back the runtime's own descriptor when it had one.
 function restoreLocalStorage() {
-  if (originalDescriptor) {
-    Object.defineProperty(globalThis, 'localStorage', originalDescriptor);
-  } else {
-    delete globalThis.localStorage;
-  }
+  delete globalThis.localStorage;
+  const original = originalDescriptor ? { localStorage: originalDescriptor } : {};
+  Object.defineProperties(globalThis, original);
 }
 
 afterEach(() => {
