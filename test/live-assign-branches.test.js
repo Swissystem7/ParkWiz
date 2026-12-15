@@ -221,13 +221,11 @@ test('live-assign branches: assignSpot rejects a driver who took a spot during s
   Object.defineProperty(driver, 'assignedSpotId', {
     configurable: true,
     enumerable: true,
+    // Getter only: if assignSpot tried to write the driver after detecting the race,
+    // strict-mode code would throw here instead of silently succeeding.
     get() {
       reads++;
       return reads > 1 ? 'A1' : undefined;
-    },
-    set(value) {
-      reads = 0;
-      this._assignedSpotId = value;
     }
   });
 
