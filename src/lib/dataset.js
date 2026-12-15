@@ -423,11 +423,6 @@
     };
   }
 
-  function _validateCounts(n, agree) {
-    if (n == null || agree == null || agree > n) return null;
-    return { n, agree };
-  }
-
   function _lightingKey(s) {
     return typeof s.lighting === 'string' && s.lighting ? s.lighting : 'day';
   }
