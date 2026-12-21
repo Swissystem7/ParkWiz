@@ -138,3 +138,18 @@ test("inputs not mutated", () => {
 	spotHandoverGap(sessions);
 	assert.deepStrictEqual(sessions, copy);
 });
+
+
+test("non-numeric or non-finite minutes ignored", () => {
+	const sessions = [
+		{ spot: "A", startMinute: "0", endMinute: 10 },
+		{ spot: "A", startMinute: 0, endMinute: null },
+		{ spot: "A", startMinute: Number.NaN, endMinute: 10 },
+		{ spot: "A", startMinute: 0, endMinute: Number.POSITIVE_INFINITY },
+		{ spot: "A", startMinute: 0, endMinute: 10 },
+		{ spot: "A", startMinute: 20, endMinute: 30 },
+	];
+	assert.deepStrictEqual(spotHandoverGap(sessions), [
+		{ spot: "A", handovers: 1, averageGapMinutes: 10, maxGapMinutes: 10 },
+	]);
+});
