@@ -126,3 +126,19 @@ test("numeric spots normalised with String", () => {
 		{ spot: "101", evening: 1, other: 1 },
 	]);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A1",
+		18,
+		true,
+		{ spot: "A1", endHour: 18 },
+	];
+
+	assert.deepStrictEqual(spotEveningSessionEnds(sessions), [
+		{ spot: "A1", evening: 1, other: 0 },
+	]);
+});
