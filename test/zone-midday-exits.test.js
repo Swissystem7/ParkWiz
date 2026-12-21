@@ -119,3 +119,31 @@ test("inputs not mutated", () => {
 		{ zone: "B", midday: 1, other: 0 },
 	]);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A",
+		12,
+		true,
+		{ zone: "A", endHour: 12 },
+	];
+
+	assert.deepStrictEqual(zoneMiddayExits(sessions), [
+		{ zone: "A", midday: 1, other: 0 },
+	]);
+});
+
+test("numeric zones are normalised with String", () => {
+	const sessions = [
+		{ zone: 2, endHour: 12 },
+		{ zone: "2", endHour: 9 },
+		{ zone: Number.NaN, endHour: 12 },
+	];
+
+	assert.deepStrictEqual(zoneMiddayExits(sessions), [
+		{ zone: "2", midday: 1, other: 1 },
+	]);
+});
