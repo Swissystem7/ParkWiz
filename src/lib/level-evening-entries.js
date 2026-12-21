@@ -55,15 +55,9 @@ function levelEveningEntries(sessions) {
 		}
 	}
 
-	return Array.from(counts.values()).sort((a, b) => {
-		if (a.level < b.level) {
-			return -1;
-		}
-		if (a.level > b.level) {
-			return 1;
-		}
-		return 0;
-	});
+	return Array.from(counts.values()).sort((a, b) =>
+		a.level < b.level ? -1 : a.level > b.level ? 1 : 0,
+	);
 }
 
 module.exports = { levelEveningEntries };
