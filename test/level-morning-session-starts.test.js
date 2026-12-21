@@ -148,3 +148,19 @@ test("inputs are not mutated", () => {
 		{ level: "B", starts: 1, totalMinutes: 30 },
 	]);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A",
+		8,
+		true,
+		{ level: "A", startHour: 8, durationMinutes: 30 },
+	];
+
+	assert.deepStrictEqual(levelMorningSessionStarts(sessions), [
+		{ level: "A", starts: 1, totalMinutes: 30 },
+	]);
+});
