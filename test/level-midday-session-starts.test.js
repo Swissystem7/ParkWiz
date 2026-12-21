@@ -94,3 +94,18 @@ test('inputs not mutated', () => {
 	levelMiddaySessionStarts(sessions);
 	assert.deepEqual(sessions, clone);
 });
+
+
+test('non-object session entries are ignored', () => {
+	const sessions = [
+		null,
+		undefined,
+		'P1',
+		12,
+		true,
+		{ level: 'P1', startHour: 12, durationMinutes: 30 },
+	];
+	assert.deepEqual(levelMiddaySessionStarts(sessions), [
+		{ level: 'P1', starts: 1, totalMinutes: 30 },
+	]);
+});
