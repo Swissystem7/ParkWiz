@@ -125,3 +125,19 @@ test("does not mutate the input", () => {
 
 	assert.deepStrictEqual(sessions, original);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A1",
+		13,
+		true,
+		{ spot: "A1", endHour: 13, durationMinutes: 60 },
+	];
+
+	assert.deepStrictEqual(spotAfternoonSessionEnds(sessions), [
+		{ spot: "A1", ends: 1, averageMinutes: 60 },
+	]);
+});
