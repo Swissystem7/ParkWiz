@@ -114,3 +114,19 @@ test("does not mutate inputs", () => {
 	zoneAfternoonSessionStarts(sessions);
 	assert.deepStrictEqual(sessions, original);
 });
+
+
+test("non-object and array session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A",
+		13,
+		true,
+		[{ zone: "B", startHour: 13, durationMinutes: 10 }],
+		{ zone: "A", startHour: 13, durationMinutes: 30 },
+	];
+	assert.deepStrictEqual(zoneAfternoonSessionStarts(sessions), [
+		{ zone: "A", starts: 1, totalMinutes: 30 },
+	]);
+});
