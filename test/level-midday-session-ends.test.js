@@ -88,3 +88,18 @@ test('inputs not mutated', () => {
 	levelMiddaySessionEnds(sessions);
 	assert.deepEqual(sessions, copy);
 });
+
+
+test('non-object entries and levels blank after trim ignored', () => {
+	const sessions = [
+		null,
+		undefined,
+		'P1',
+		12,
+		{ level: ['   '], endHour: 12 },
+		{ level: 'P1', endHour: 12 },
+	];
+	assert.deepEqual(levelMiddaySessionEnds(sessions), [
+		{ level: 'P1', midday: 1, other: 0 },
+	]);
+});
