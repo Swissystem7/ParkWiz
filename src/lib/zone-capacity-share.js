@@ -41,13 +41,7 @@ function zoneCapacityShare(spots) {
 		if (b.spots !== a.spots) {
 			return b.spots - a.spots;
 		}
-		if (a.zone < b.zone) {
-			return -1;
-		}
-		if (a.zone > b.zone) {
-			return 1;
-		}
-		return 0;
+		return a.zone < b.zone ? -1 : a.zone > b.zone ? 1 : 0;
 	});
 
 	return result;
