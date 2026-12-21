@@ -102,3 +102,19 @@ test("non-array input returns empty array and inputs not mutated", () => {
 
 	assert.deepEqual(sessions, originalSessions);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A",
+		23,
+		true,
+		{ zone: "A", startHour: 23, durationMinutes: 60 },
+	];
+
+	assert.deepEqual(zoneNightSessionStarts(sessions), [
+		{ zone: "A", starts: 1, totalMinutes: 60 },
+	]);
+});
