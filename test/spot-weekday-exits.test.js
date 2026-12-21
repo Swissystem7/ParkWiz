@@ -93,3 +93,18 @@ test('inputs not mutated', () => {
 	spotWeekdayExits(sessions);
 	assert.deepEqual(sessions, sessionsClone);
 });
+
+test('null and non-object sessions ignored', () => {
+	const sessions = [
+		null,
+		undefined,
+		0,
+		'S1',
+		false,
+		{ spotId: 'S1', endWeekday: 2 },
+	];
+
+	assert.deepStrictEqual(spotWeekdayExits(sessions), [
+		{ spotId: 'S1', weekdays: [0, 0, 1, 0, 0, 0, 0] },
+	]);
+});
