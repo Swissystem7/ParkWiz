@@ -40,15 +40,9 @@ function spotEveningEntries(sessions) {
 		}
 	}
 
-	return Array.from(bySpot.values()).sort((a, b) => {
-		if (a.spotId < b.spotId) {
-			return -1;
-		}
-		if (a.spotId > b.spotId) {
-			return 1;
-		}
-		return 0;
-	});
+	return Array.from(bySpot.values()).sort((a, b) =>
+		a.spotId < b.spotId ? -1 : a.spotId > b.spotId ? 1 : 0,
+	);
 }
 
 module.exports = { spotEveningEntries };
