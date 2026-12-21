@@ -84,3 +84,18 @@ test("non‑array input returns empty array and does not mutate input", () => {
   assert.deepStrictEqual(levelWeekdayEntries(input), []);
   assert.deepStrictEqual(input, copy);
 });
+
+test("null and non-object sessions are ignored", () => {
+  const sessions = [
+    null,
+    undefined,
+    0,
+    "A",
+    false,
+    { level: "A", startWeekday: 4 },
+  ];
+
+  assert.deepStrictEqual(levelWeekdayEntries(sessions), [
+    { level: "A", weekdays: [0, 0, 0, 0, 1, 0, 0] },
+  ]);
+});
