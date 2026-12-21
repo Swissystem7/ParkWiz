@@ -98,3 +98,20 @@ test('inputs not mutated', () => {
 	zoneMiddaySessionStarts(sessions);
 	assert.deepEqual(sessions, sessionsClone);
 });
+
+
+test('non-object entries, non string/number zones and blank zones ignored', () => {
+	const sessions = [
+		null,
+		undefined,
+		'A',
+		12,
+		{ zone: true, startHour: 12, durationMinutes: 10 },
+		{ zone: {}, startHour: 12, durationMinutes: 10 },
+		{ zone: '   ', startHour: 12, durationMinutes: 10 },
+		{ zone: 'A', startHour: 12, durationMinutes: 30 },
+	];
+	assert.deepEqual(zoneMiddaySessionStarts(sessions), [
+		{ zone: 'A', starts: 1, totalMinutes: 30 },
+	]);
+});
