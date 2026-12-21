@@ -64,11 +64,7 @@ function levelMorningSessionEnds(sessions) {
 	});
 
 	// Sort by level ascending (string comparison or numerical/lexicographical order)
-	result.sort((a, b) => {
-		if (a.level < b.level) return -1;
-		if (a.level > b.level) return 1;
-		return 0;
-	});
+	result.sort((a, b) => (a.level < b.level ? -1 : a.level > b.level ? 1 : 0));
 
 	return result;
 }

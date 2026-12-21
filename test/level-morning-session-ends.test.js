@@ -105,3 +105,21 @@ test("inputs not mutated", () => {
 	levelMorningSessionEnds(sessions);
 	assert.deepEqual(sessions, snapshot);
 });
+
+
+test("non-object entries, non string/number levels and blank levels ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A",
+		8,
+		{ level: true, endHour: 8, durationMinutes: 10 },
+		{ level: {}, endHour: 8, durationMinutes: 10 },
+		{ level: "   ", endHour: 8, durationMinutes: 10 },
+		{ level: "A", endHour: 8, durationMinutes: 60 },
+		{ level: "A", endHour: 9, durationMinutes: 30 },
+	];
+	assert.deepEqual(levelMorningSessionEnds(sessions), [
+		{ level: "A", ends: 2, totalMinutes: 90 },
+	]);
+});
