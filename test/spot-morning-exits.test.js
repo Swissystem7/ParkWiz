@@ -118,3 +118,19 @@ test("does not mutate the input", () => {
 
 	assert.deepStrictEqual(sessions, original);
 });
+
+
+test("non-object session entries are ignored", () => {
+	assert.deepStrictEqual(
+		spotMorningExits([
+			null,
+			undefined,
+			"A1",
+			8,
+			true,
+			{ spot: "A1", endHour: 8 },
+			{ spot: "A1", endHour: 15 },
+		]),
+		[{ spot: "A1", morning: 1, other: 1 }],
+	);
+});

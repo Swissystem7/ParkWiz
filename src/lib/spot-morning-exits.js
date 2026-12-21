@@ -44,15 +44,9 @@ function spotMorningExits(sessions) {
 		}
 	});
 
-	return Array.from(bySpot.values()).sort((a, b) => {
-		if (a.spot < b.spot) {
-			return -1;
-		}
-		if (a.spot > b.spot) {
-			return 1;
-		}
-		return 0;
-	});
+	return Array.from(bySpot.values()).sort((a, b) =>
+		a.spot < b.spot ? -1 : a.spot > b.spot ? 1 : 0,
+	);
 }
 
 module.exports = { spotMorningExits };
