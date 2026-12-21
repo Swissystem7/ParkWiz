@@ -102,3 +102,18 @@ test("inputs not mutated", () => {
   zoneWeekdayExits(sessions);
   assert.deepEqual(sessions, clone);
 });
+
+test("null and non-object sessions ignored", () => {
+  const sessions = [
+    null,
+    undefined,
+    42,
+    "Z1",
+    true,
+    { zone: "Z1", endWeekday: 3 },
+  ];
+
+  assert.deepStrictEqual(zoneWeekdayExits(sessions), [
+    { zone: "Z1", weekdays: [0, 0, 0, 1, 0, 0, 0] },
+  ]);
+});
