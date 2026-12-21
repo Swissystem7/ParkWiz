@@ -103,3 +103,21 @@ test('inputs not mutated', () => {
 	spotMiddaySessionEnds(sessions);
 	assert.deepEqual(sessions, snapshot);
 });
+
+
+test('non-object entries ignored and numeric spots normalised', () => {
+	const sessions = [
+		null,
+		undefined,
+		'A1',
+		12,
+		{ spot: 5, endHour: 12 },
+		{ spot: 5, endHour: 9 },
+		{ spot: true, endHour: 12 },
+		{ spot: {}, endHour: 12 },
+		{ spot: Number.NaN, endHour: 12 },
+	];
+	assert.deepEqual(spotMiddaySessionEnds(sessions), [
+		{ spot: '5', midday: 1, other: 1 },
+	]);
+});
