@@ -106,3 +106,30 @@ test("inputs not mutated", () => {
 	zoneP25Session(sessions);
 	assert.deepEqual(sessions, clone);
 });
+
+test("null and non-object sessions ignored", () => {
+	const sessions = [
+		null,
+		7,
+		"Z1",
+		{ zone: "Z1", startMs: 0, endMs: 600 },
+	];
+
+	assert.deepStrictEqual(zoneP25Session(sessions), [
+		{ zone: "Z1", sessions: 1, p25Ms: 600 },
+	]);
+});
+
+test("non-finite start or end ignored", () => {
+	const sessions = [
+		{ zone: "Z1", startMs: Number.NaN, endMs: 1000 },
+		{ zone: "Z1", startMs: 0, endMs: Number.POSITIVE_INFINITY },
+		{ zone: "Z1", startMs: "abc", endMs: 500 },
+		{ zone: "Z1", endMs: 500 },
+		{ zone: "Z1", startMs: 100, endMs: 400 },
+	];
+
+	assert.deepStrictEqual(zoneP25Session(sessions), [
+		{ zone: "Z1", sessions: 1, p25Ms: 300 },
+	]);
+});
