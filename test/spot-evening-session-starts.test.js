@@ -96,3 +96,19 @@ test("inputs not mutated", () => {
 	spotEveningSessionStarts(sessions);
 	assert.deepEqual(sessions, copy);
 });
+
+
+test("non-object session entries are ignored", () => {
+	const sessions = [
+		null,
+		undefined,
+		"A1",
+		18,
+		true,
+		{ spot: "A1", startHour: 18, durationMinutes: 60 },
+	];
+
+	assert.deepEqual(spotEveningSessionStarts(sessions), [
+		{ spot: "A1", starts: 1, totalMinutes: 60 },
+	]);
+});
