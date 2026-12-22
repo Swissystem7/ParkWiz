@@ -99,3 +99,7 @@ test('spotWeekdayEntries does not mutate input sessions', () => {
 	spotWeekdayEntries(sessions);
 	assert.deepEqual(sessions, clone);
 });
+
+test('non-object sessions are skipped', () => {
+	assert.deepEqual(spotWeekdayEntries([null, 0, 'A']), []);
+});
