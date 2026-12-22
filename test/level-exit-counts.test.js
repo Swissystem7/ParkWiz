@@ -125,3 +125,26 @@ test("does not mutate input array or event objects", () => {
 		{ level: "B2", exits: 1 },
 	]);
 });
+
+test("sort comparator is consistent: self is equal, swapped pairs flip sign", () => {
+	const originalSort = Array.prototype.sort;
+	const checks = [];
+	Array.prototype.sort = function (compare) {
+		if (typeof compare === "function") {
+			for (const a of this) {
+				checks.push([compare(a, a), 0]);
+				for (const b of this) {
+					if (a !== b) checks.push([Math.sign(compare(a, b)), -Math.sign(compare(b, a))]);
+				}
+			}
+		}
+		return originalSort.call(this, compare);
+	};
+	try {
+		levelExitCounts([{ level: "2", state: "free" }, { level: "1", state: "free" }, { level: "3", state: "free" }]);
+	} finally {
+		Array.prototype.sort = originalSort;
+	}
+	assert.ok(checks.length > 0);
+	for (const [got, want] of checks) assert.ok(got === want, "comparator sign mismatch");
+});
