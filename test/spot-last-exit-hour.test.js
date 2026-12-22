@@ -92,3 +92,7 @@ test("inputs are not mutated", () => {
 	spotLastExitHour(events, 60);
 	assert.deepEqual(events, eventsCopy);
 });
+
+test("exits outside the representable date range are skipped", () => {
+	assert.deepEqual(spotLastExitHour([{ spotId: "A", state: "free", at: 9e15 }]), spotLastExitHour([]));
+});
