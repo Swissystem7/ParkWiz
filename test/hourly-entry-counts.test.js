@@ -91,3 +91,14 @@ test('non-array input', () => {
 	const busiest = busiestHour('not-an-array');
 	assert.equal(busiest, null);
 });
+
+test('entries outside the representable date range are skipped', () => {
+	const counts = hourlyEntryCounts([{ state: 'occupied', at: 9e15 }]);
+	assert.equal(counts.reduce((s, c) => s + c, 0), 0);
+});
+
+test('busiestHour returns null when an hour count is not a finite number', () => {
+	const counts = new Array(24).fill(0);
+	counts[5] = 'x';
+	assert.equal(busiestHour(counts), null);
+});
