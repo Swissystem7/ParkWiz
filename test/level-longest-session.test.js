@@ -105,3 +105,27 @@ test("does not mutate input array or session objects", () => {
 	assert.deepEqual(sessions, sessionsCopy);
 	assert.ok(Array.isArray(result));
 });
+
+test("non-object, missing and boolean times are skipped", () => {
+	assert.deepEqual(
+		levelLongestSession([
+			null,
+			["1"],
+			{ level: "1", startMs: 0 },
+			{ level: "1", startMs: true, endMs: 10 },
+		]),
+		[],
+	);
+});
+
+test("numeric levels with equal longest sessions sort numerically", () => {
+	const rows = levelLongestSession([
+		{ level: "10", startMs: 0, endMs: 100 },
+		{ level: "2", startMs: 0, endMs: 100 },
+		{ level: 3, startMs: 0, endMs: 100 },
+	]);
+	assert.deepEqual(
+		rows.map((r) => r.level),
+		["2", "3", "10"],
+	);
+});
