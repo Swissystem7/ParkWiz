@@ -74,3 +74,21 @@ test("input arrays are not mutated", () => {
 	assert.deepEqual(original, copy, "original array should stay unchanged");
 	assert.deepEqual(rows, [{ level: "L1", total: 2, free: 1 }]);
 });
+
+test("mostFreeLevel ties prefer numeric levels, then the lower name", () => {
+	assert.equal(
+		mostFreeLevel([
+			{ level: "B", total: 2, free: 1 },
+			{ level: "2", total: 2, free: 1 },
+		]),
+		"2",
+	);
+	assert.equal(
+		mostFreeLevel([
+			{ level: "B", total: 2, free: 1 },
+			{ level: "A", total: 2, free: 1 },
+			{ level: "C", total: 2, free: 1 },
+		]),
+		"A",
+	);
+});
