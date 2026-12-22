@@ -196,3 +196,18 @@ test('detector errors return {ok: false, error} instead of throwing', async () =
   assert.equal(res4.ok, false);
   assert.equal(res4.error.message, 'sync boom');
 });
+
+test('numeric-string labels are mapped through classMap; unusable maps fail closed', () => {
+  const mapped = RF.normalizeRfDetrOutput(
+    [{ label: '2', score: 0.9, box: [0, 0, 0.5, 0.5] }],
+    { classMap: { 2: ' Car ' } },
+  );
+  assert.deepEqual(mapped, [{ x: 0, y: 0, w: 0.5, h: 0.5, cls: 'car', score: 0.9 }]);
+  // A classMap that is neither an array nor an object maps nothing, so a
+  // numeric id is dropped instead of guessed.
+  const numeric = RF.normalizeRfDetrOutput(
+    [{ label: 2, score: 0.9, box: [0, 0, 0.5, 0.5] }],
+    { classMap: 'car' },
+  );
+  assert.deepEqual(numeric, []);
+});
