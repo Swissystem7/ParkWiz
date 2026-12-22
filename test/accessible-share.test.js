@@ -161,3 +161,22 @@ test("firstFreeAccessible returns null when no free accessible spot exists", () 
 	assert.equal(firstFreeAccessible([]), null);
 	assert.equal(firstFreeAccessible(null), null);
 });
+
+test("browser build: without CommonJS exports the API lands on the global object", () => {
+	const Module = require("node:module");
+	const fs = require("node:fs");
+	const path = require("node:path");
+	const file = require.resolve("../src/lib/accessible-share");
+	const before = new Set(Object.getOwnPropertyNames(globalThis));
+	const m = new Module(file, module);
+	m.filename = file;
+	m.paths = Module._nodeModulePaths(path.dirname(file));
+	m.exports = null;
+	m._compile(fs.readFileSync(file, "utf8"), file);
+	const added = Object.getOwnPropertyNames(globalThis).filter((k) => !before.has(k));
+	try {
+		assert.ok(added.length > 0);
+	} finally {
+		for (const k of added) delete globalThis[k];
+	}
+});
