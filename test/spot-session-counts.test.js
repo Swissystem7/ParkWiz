@@ -70,3 +70,7 @@ test("input array is not mutated", () => {
 	spotSessionCounts(input);
 	assert.deepStrictEqual(input, copy);
 });
+
+test("non-object sessions are skipped", () => {
+	assert.deepEqual(spotSessionCounts([null, 0, "A"]), []);
+});
