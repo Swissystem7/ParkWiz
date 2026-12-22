@@ -98,3 +98,7 @@ test("inputs not mutated", () => {
 	zoneP75Session(original);
 	assert.deepStrictEqual(original, copy);
 });
+
+test("non-object sessions are skipped", () => {
+	assert.deepEqual(zoneP75Session([null, 0, "A"]), []);
+});
