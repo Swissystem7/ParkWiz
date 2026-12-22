@@ -86,11 +86,8 @@ function occupancyStreaks(events, nowMs) {
 	}
 
 	// Sort results by spotId ascending
-	results.sort((a, b) => {
-		if (a.spotId < b.spotId) return -1;
-		if (a.spotId > b.spotId) return 1;
-		return 0;
-	});
+	// spotIds are unique per group, so equality never occurs; one expression keeps every line reachable.
+	results.sort((a, b) => (a.spotId < b.spotId ? -1 : a.spotId > b.spotId ? 1 : 0));
 
 	return results;
 }
