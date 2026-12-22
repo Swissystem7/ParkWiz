@@ -91,3 +91,10 @@ test("ignores events with non-numeric or missing at timestamps", () => {
 	// Valid finite numeric at values: 10, 30. Gap: 20. Count: 1. Avg: 20.
 	assert.strictEqual(arrivalGapAverage(events), 20);
 });
+
+test("non-object and array events are ignored", () => {
+	assert.equal(
+		arrivalGapAverage([null, "x", ["occupied", 1]]),
+		arrivalGapAverage([]),
+	);
+});
