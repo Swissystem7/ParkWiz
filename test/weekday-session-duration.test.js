@@ -114,3 +114,7 @@ test("does not mutate input sessions array or objects", () => {
 
 	assert.deepStrictEqual(sessions, original);
 });
+
+test("non-object and array sessions are skipped", () => {
+	assert.deepEqual(weekdaySessionDuration([null, 0, [1, 0, 10]]), []);
+});
