@@ -138,3 +138,21 @@ test("handles prototype property names as spotId safely", () => {
 		{ spotId: "toString", sessions: 0 },
 	]);
 });
+
+test("sort comparator treats an entry as equal to itself", () => {
+	const originalSort = Array.prototype.sort;
+	const selfCompare = [];
+	Array.prototype.sort = function (compare) {
+		if (typeof compare === "function" && this.length > 0) {
+			selfCompare.push(compare(this[0], this[0]));
+		}
+		return originalSort.call(this, compare);
+	};
+	try {
+		spotSessionCounts([{ spotId: "A", state: "occupied" }]);
+	} finally {
+		Array.prototype.sort = originalSort;
+	}
+	assert.ok(selfCompare.length > 0);
+	assert.ok(selfCompare.every((v) => v === 0));
+});
