@@ -81,3 +81,13 @@ test("input array is not mutated", () => {
 	levelTotalDwell(original);
 	assert.deepEqual(original, copy);
 });
+
+test("sessions without finite times are ignored", () => {
+	assert.deepEqual(
+		levelTotalDwell([
+			{ level: "A", startMs: "0", endMs: 10 },
+			{ level: "A", startMs: 0, endMs: Number.POSITIVE_INFINITY },
+		]),
+		[],
+	);
+});
