@@ -133,3 +133,10 @@ test("input array and session objects are not mutated", () => {
 	spotP90Session(original);
 	assert.deepStrictEqual(original, copy);
 });
+
+test("sessions whose length overflows are skipped", () => {
+	assert.deepEqual(
+		spotP90Session([{ spotId: "A", startMs: -Number.MAX_VALUE, endMs: Number.MAX_VALUE }]),
+		[],
+	);
+});
