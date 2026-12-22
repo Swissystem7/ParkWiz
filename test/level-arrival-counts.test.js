@@ -152,3 +152,21 @@ test("handles Object.prototype property names safely as levels", () => {
 		{ level: "toString", arrivals: 1 },
 	]);
 });
+
+test("sort comparator treats an entry as equal to itself", () => {
+	const originalSort = Array.prototype.sort;
+	const selfCompare = [];
+	Array.prototype.sort = function (compare) {
+		if (typeof compare === "function" && this.length > 0) {
+			selfCompare.push(compare(this[0], this[0]));
+		}
+		return originalSort.call(this, compare);
+	};
+	try {
+		levelArrivalCounts([{ level: "1", state: "occupied" }]);
+	} finally {
+		Array.prototype.sort = originalSort;
+	}
+	assert.ok(selfCompare.length > 0);
+	assert.ok(selfCompare.every((v) => v === 0));
+});
