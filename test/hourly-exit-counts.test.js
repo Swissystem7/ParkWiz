@@ -107,3 +107,8 @@ test('inputs not mutated', () => {
 	assert.equal(Array.isArray(res), true);
 	assert.equal(res.length, 24);
 });
+
+test('exits outside the representable date range are skipped', () => {
+	const counts = hourlyExitCounts([{ state: 'free', at: 9e15 }]);
+	assert.equal(counts.reduce((s, c) => s + c, 0), 0);
+});
