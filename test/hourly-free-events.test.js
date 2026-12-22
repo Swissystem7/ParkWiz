@@ -146,3 +146,10 @@ test("falls back to zero offset when offsetMinutes is not finite", () => {
 	);
 	assert.deepEqual(hourlyFreeEvents(events, "120"), makeExpected({ 7: 1 }));
 });
+
+test("events whose shifted time overflows are skipped", () => {
+	assert.deepEqual(
+		hourlyFreeEvents([{ state: "free", at: Number.MAX_VALUE }], Number.MAX_VALUE / 60000),
+		new Array(24).fill(0),
+	);
+});
