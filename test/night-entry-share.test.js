@@ -157,3 +157,12 @@ test("does not mutate the input array or event objects", () => {
 
 	assert.deepStrictEqual(events, snapshot);
 });
+
+test("entries whose shifted time overflows are skipped", () => {
+	const result = nightEntryShare(
+		[{ state: "occupied", at: Number.MAX_VALUE }],
+		Number.MAX_VALUE / 60000,
+	);
+	assert.equal(result.total, 0);
+	assert.equal(result.night, 0);
+});
