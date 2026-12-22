@@ -108,3 +108,7 @@ test("does not mutate inputs", () => {
 	zoneWeekdayEntries(sessions);
 	assert.deepStrictEqual(sessions, original);
 });
+
+test("non-object sessions are skipped", () => {
+	assert.deepEqual(zoneWeekdayEntries([null, 0, "A"]), []);
+});
