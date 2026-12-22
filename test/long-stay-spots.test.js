@@ -96,3 +96,13 @@ test('inputs not mutated: spots array and spot objects remain unmodified', () =>
 	longStaySpots(spots, nowMs, limitMs);
 	assert.deepEqual(spots, spotsCopy);
 });
+
+test('malformed spots and missing sinceMs are skipped', () => {
+	const now = 10 * 60 * 60 * 1000;
+	const result = longStaySpots(
+		[null, 'A', { id: 'B', occupied: true }, { id: 'C', occupied: true, sinceMs: Number.NaN }],
+		now,
+		60 * 1000,
+	);
+	assert.deepEqual(result, []);
+});
