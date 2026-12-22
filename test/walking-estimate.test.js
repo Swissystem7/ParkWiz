@@ -122,3 +122,56 @@ test("9. sorting ranks by seconds then id ascending", () => {
 	assert.strictEqual(ranked[1].id, "M");
 	assert.strictEqual(ranked[2].id, "Z");
 });
+
+test("10. nearestExit skips id-less exits and keeps the closest of several", () => {
+	const spot = { x: 0, y: 0 };
+	const exits = [
+		{ x: 0, y: 1 }, // no id: skipped
+		"not-an-object",
+		{ id: "far", x: 0, y: 50 },
+		{ id: "near", x: 0, y: 5 },
+	];
+	const result = nearestExit(spot, exits);
+	assert.strictEqual(result.id, "near");
+	assert.strictEqual(result.meters, 5);
+});
+
+test("11. rankSpotsByWalk skips spots when no exit is usable", () => {
+	const ranked = rankSpotsByWalk(
+		[{ id: "S1", x: 0, y: 0 }],
+		[{ id: "E1", x: "bad", y: 0 }],
+	);
+	assert.deepStrictEqual(ranked, []);
+});
+
+test("12. nearestExit skips an exit whose walk cannot be computed", () => {
+	// Load a fresh copy wired to a coordinate parser that stops parsing
+	// after the first two calls, so walkingSeconds returns null for the exit.
+	const parserPath = require.resolve("../src/lib/parseSpotCoordinates");
+	const modPath = require.resolve("../src/lib/walking-estimate");
+	const realParser = require(parserPath);
+	const savedParser = require.cache[parserPath];
+	const savedMod = require.cache[modPath];
+	let calls = 0;
+	require.cache[parserPath] = {
+		...savedParser,
+		exports: {
+			...realParser,
+			parseSpotCoordinates(v) {
+				calls += 1;
+				return calls <= 2 ? realParser.parseSpotCoordinates(v) : null;
+			},
+		},
+	};
+	delete require.cache[modPath];
+	try {
+		const fresh = require(modPath);
+		assert.strictEqual(
+			fresh.nearestExit({ x: 0, y: 0 }, [{ id: "E1", x: 0, y: 3 }]),
+			null,
+		);
+	} finally {
+		require.cache[parserPath] = savedParser;
+		require.cache[modPath] = savedMod;
+	}
+});
