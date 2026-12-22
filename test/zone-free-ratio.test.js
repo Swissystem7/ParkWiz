@@ -149,3 +149,16 @@ test("does not mutate inputs", () => {
 	assert.deepStrictEqual(rows, rowsCopy);
 	assert.deepStrictEqual(spots, spotsCopy);
 });
+
+test("malformed spots and rows are skipped", () => {
+	assert.deepEqual(zoneFreeRatio([null, 7, "A"]), []);
+	const best = leastFreeZone([
+		null,
+		"row",
+		{ zone: "A", ratio: Number.NaN },
+		{ zone: "B", ratio: "0.1" },
+		{ zone: 3, ratio: 0.1 },
+		{ zone: "C", ratio: 0.5 },
+	]);
+	assert.equal(best.zone, "C");
+});
