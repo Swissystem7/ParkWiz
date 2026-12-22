@@ -96,3 +96,7 @@ test("does not mutate input array or session objects", () => {
 	levelSessionCounts(sessions);
 	assert.deepStrictEqual(sessions, sessionsCopy);
 });
+
+test("non-object and array sessions are skipped", () => {
+	assert.deepEqual(levelSessionCounts([null, "1", ["1", 0, 10]]), []);
+});
