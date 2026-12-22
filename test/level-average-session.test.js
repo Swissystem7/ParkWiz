@@ -134,3 +134,33 @@ test("does not mutate input array or session objects", () => {
 
 	assert.deepEqual(sessions, snapshot);
 });
+
+test("sessions whose length overflows are skipped", () => {
+	assert.deepEqual(
+		levelAverageSession([{ level: "1", startMs: -Number.MAX_VALUE, endMs: Number.MAX_VALUE }]),
+		[],
+	);
+});
+
+test("sort comparator is consistent: self is equal, swapped pairs flip sign", () => {
+	const originalSort = Array.prototype.sort;
+	const checks = [];
+	Array.prototype.sort = function (compare) {
+		if (typeof compare === "function") {
+			for (const a of this) {
+				checks.push([compare(a, a), 0]);
+				for (const b of this) {
+					if (a !== b) checks.push([Math.sign(compare(a, b)), -Math.sign(compare(b, a))]);
+				}
+			}
+		}
+		return originalSort.call(this, compare);
+	};
+	try {
+		levelAverageSession([{ level: "B", startMs: 0, endMs: 10 }, { level: "A", startMs: 0, endMs: 10 }, { level: "C", startMs: 0, endMs: 10 }]);
+	} finally {
+		Array.prototype.sort = originalSort;
+	}
+	assert.ok(checks.length > 0);
+	for (const [got, want] of checks) assert.ok(got === want, "comparator sign mismatch");
+});
