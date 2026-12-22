@@ -126,3 +126,25 @@ test('inputs not mutated', () => {
 	occupancyStreaks(events, 10000);
 	assert.deepEqual(events, copy);
 });
+
+test('results are sorted by spot id whatever the input order', () => {
+	const events = [
+		{ spotId: 'B-1', state: 'occupied', at: 1000 },
+		{ spotId: 'C-1', state: 'occupied', at: 1000 },
+		{ spotId: 'A-1', state: 'occupied', at: 1000 },
+	];
+	const result = occupancyStreaks(events, 2000);
+	assert.deepEqual(result.map((r) => r.spotId), ['A-1', 'B-1', 'C-1']);
+});
+
+test('longestStreak skips malformed rows and breaks ties by lower spot id', () => {
+	const best = longestStreak([
+		null,
+		'row',
+		{ spotId: 'Z', longestMs: Number.NaN },
+		{ spotId: 7, longestMs: 9000 },
+		{ spotId: 'C', longestMs: 5000 },
+		{ spotId: 'B', longestMs: 5000 },
+	]);
+	assert.deepEqual(best, { spotId: 'B', longestMs: 5000 });
+});
