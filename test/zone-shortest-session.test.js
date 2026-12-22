@@ -95,3 +95,7 @@ test("non-finite or non-number timestamps ignored", () => {
 	const result = zoneShortestSession(sessions);
 	assert.deepEqual(result, [{ zone: "B", shortestMs: 200 }]);
 });
+
+test("non-object sessions are skipped", () => {
+	assert.deepEqual(zoneShortestSession([null, 0, "A"]), []);
+});
