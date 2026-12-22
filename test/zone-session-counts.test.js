@@ -100,3 +100,7 @@ test('does not mutate input sessions array or objects', () => {
 	zoneSessionCounts(sessions);
 	assert.deepEqual(sessions, clone);
 });
+
+test('non-object sessions are skipped', () => {
+	assert.deepEqual(zoneSessionCounts([null, 0, 'A']), []);
+});
