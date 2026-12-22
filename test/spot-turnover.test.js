@@ -134,3 +134,17 @@ test('inputs are not mutated', () => {
   assert.deepEqual(events, snapshot);
   assert.equal(computeTurnover(frozen).totalTurnovers, 1);
 });
+
+test('Date timestamps are accepted and invalid Dates are ignored', () => {
+  const base = Date.UTC(2026, 0, 1, 8, 0, 0);
+  const withDates = computeTurnover([
+    { spotId: 'A', state: 'occupied', ts: new Date(base) },
+    { spotId: 'A', state: 'free', ts: new Date(base + 30 * 60000) },
+    { spotId: 'A', state: 'occupied', ts: new Date('not a date') },
+  ]);
+  const withNumbers = computeTurnover([
+    { spotId: 'A', state: 'occupied', ts: base },
+    { spotId: 'A', state: 'free', ts: base + 30 * 60000 },
+  ]);
+  assert.deepEqual(withDates, withNumbers);
+});
