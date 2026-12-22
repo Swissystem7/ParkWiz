@@ -92,3 +92,15 @@ test("inputs not mutated", () => {
 	zoneLongestSession(sessions);
 	assert.deepEqual(sessions, sessionsClone);
 });
+
+test("non-object sessions and sessions without numeric times are skipped", () => {
+	assert.deepEqual(
+		zoneLongestSession([
+			null,
+			"A",
+			{ zone: "A", startMs: "0", endMs: 10 },
+			{ zone: "A", startMs: 0, endMs: Number.NaN },
+		]),
+		[],
+	);
+});
