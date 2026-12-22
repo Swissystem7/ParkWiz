@@ -123,3 +123,10 @@ test("defaults non-finite offsetMinutes to 0", () => {
 		[0, 0, 0, 0, 0, 0, 1],
 	);
 });
+
+test("exits whose shifted time overflows are skipped", () => {
+	assert.deepEqual(
+		weekdayExitCounts([{ state: "free", at: Number.MAX_VALUE }], Number.MAX_VALUE / 60000),
+		[0, 0, 0, 0, 0, 0, 0],
+	);
+});
