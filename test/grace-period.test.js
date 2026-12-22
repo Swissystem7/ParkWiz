@@ -67,3 +67,22 @@ test('billableMinutes is null for invalid input and exit before entry', () => {
   assert.equal(billableMinutes(ENTERED, ENTERED + MINUTE_MS, -1), null);
   assert.equal(billableMinutes(ENTERED, NaN, 15), null);
 });
+
+test("browser build: without CommonJS exports the API lands on the global object", () => {
+	const Module = require("node:module");
+	const fs = require("node:fs");
+	const path = require("node:path");
+	const file = require.resolve("../src/lib/grace-period");
+	const before = new Set(Object.getOwnPropertyNames(globalThis));
+	const m = new Module(file, module);
+	m.filename = file;
+	m.paths = Module._nodeModulePaths(path.dirname(file));
+	m.exports = null;
+	m._compile(fs.readFileSync(file, "utf8"), file);
+	const added = Object.getOwnPropertyNames(globalThis).filter((k) => !before.has(k));
+	try {
+		assert.ok(added.length > 0);
+	} finally {
+		for (const k of added) delete globalThis[k];
+	}
+});
