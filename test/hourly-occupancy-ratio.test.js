@@ -182,3 +182,10 @@ test("defaults non-finite offsetMinutes to 0", () => {
 		assert.deepEqual(result[6], { hour: 6, samples: 1, occupiedShare: 1 });
 	}
 });
+
+test("samples whose shifted time overflows are skipped", () => {
+	assert.deepEqual(
+		hourlyOccupancyRatio([{ occupied: true, at: Number.MAX_VALUE }], Number.MAX_VALUE / 60000),
+		hourlyOccupancyRatio([]),
+	);
+});
