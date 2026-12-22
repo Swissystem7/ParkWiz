@@ -93,3 +93,10 @@ test('inputs not mutated', () => {
 	levelP75Session(sessions);
 	assert.deepEqual(sessions, copy);
 });
+
+test('non-object items, blank levels and non-numeric times are skipped', () => {
+	assert.deepEqual(
+		levelP75Session([null, 'L1', { level: '   ', startMs: 0, endMs: 10 }, { level: 'L1', startMs: 'x', endMs: 10 }]),
+		[],
+	);
+});
