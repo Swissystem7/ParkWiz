@@ -110,3 +110,7 @@ test("does not mutate inputs", () => {
 	spotWeekendExits(sessions);
 	assert.deepStrictEqual(sessions, copy);
 });
+
+test("non-object and array sessions are skipped", () => {
+	assert.deepEqual(spotWeekendExits([null, 0, ["A", 6]]), []);
+});
