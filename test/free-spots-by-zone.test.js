@@ -116,3 +116,10 @@ test("inputs are not mutated", () => {
 
 	assert.deepStrictEqual(spots, originalSpots);
 });
+
+test("non-object spots and free spots without an id are skipped", () => {
+	assert.deepEqual(
+		freeSpotsByZone([null, "A1", { id: "  ", zone: "A", occupied: false }, { zone: "A", occupied: false }]),
+		[],
+	);
+});
