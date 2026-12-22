@@ -117,3 +117,26 @@ test("ignores non-object entries and handles whitespace and prototype keys", () 
 		{ zone: "toString", exits: 1 },
 	]);
 });
+
+test("sort comparator is consistent: self is equal, swapped pairs flip sign", () => {
+	const originalSort = Array.prototype.sort;
+	const checks = [];
+	Array.prototype.sort = function (compare) {
+		if (typeof compare === "function") {
+			for (const a of this) {
+				checks.push([compare(a, a), 0]);
+				for (const b of this) {
+					if (a !== b) checks.push([Math.sign(compare(a, b)), -Math.sign(compare(b, a))]);
+				}
+			}
+		}
+		return originalSort.call(this, compare);
+	};
+	try {
+		zoneExitCounts([{ zone: "B", state: "free" }, { zone: "A", state: "free" }, { zone: "C", state: "free" }]);
+	} finally {
+		Array.prototype.sort = originalSort;
+	}
+	assert.ok(checks.length > 0);
+	for (const [got, want] of checks) assert.ok(got === want, "comparator sign mismatch");
+});
