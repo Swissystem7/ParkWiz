@@ -143,3 +143,16 @@ test('input events array, event objects, and options are not mutated', () => {
   assert.deepEqual(events, snapshot);
   assert.deepEqual(opts, optsSnapshot);
 });
+
+test('spots with equal change counts are ordered by spot id', () => {
+  const ts = [0, 10000, 20000, 30000, 40000, 50000];
+  const events = [
+    ...makeAlternating('C-03', 'free', ts),
+    ...makeAlternating('A-01', 'free', ts),
+    ...makeAlternating('B-02', 'free', ts),
+  ];
+  assert.deepEqual(
+    detectFlapping(events).map((f) => f.spotId),
+    ['A-01', 'B-02', 'C-03'],
+  );
+});
