@@ -127,3 +127,11 @@ test("returns seven zeros for an empty array and falls back on non-finite offset
 		[0, 0, 0, 1, 0, 0, 0],
 	);
 });
+
+test("entries whose shifted time overflows are skipped", () => {
+	const counts = weekdayEntryCounts(
+		[{ state: "occupied", at: Number.MAX_VALUE }],
+		Number.MAX_VALUE / 60000,
+	);
+	assert.deepEqual(counts, [0, 0, 0, 0, 0, 0, 0]);
+});
