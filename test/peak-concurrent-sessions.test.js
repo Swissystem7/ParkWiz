@@ -80,3 +80,10 @@ test('8. inputs not mutated: input array and session objects are not modified', 
 	assert.deepEqual(sessions, copy);
 	assert.deepEqual(res, { peak: 2, atMs: 150 });
 });
+
+test('only unusable sessions give an empty peak', () => {
+	assert.deepEqual(
+		peakConcurrentSessions([null, { startMs: 5, endMs: 5 }, { startMs: 'x', endMs: 9 }]),
+		{ peak: 0, atMs: null },
+	);
+});
