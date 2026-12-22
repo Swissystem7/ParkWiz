@@ -99,3 +99,20 @@ test("does not mutate input sessions or spotIds arrays", () => {
 	assert.deepEqual(sessions, sessionsCopy);
 	assert.deepEqual(spotIds, spotIdsCopy);
 });
+
+test("malformed sessions, unknown spots and bad times are ignored", () => {
+	const clean = spotIdleShare([], ["A"], 0, 1000);
+	const noisy = spotIdleShare(
+		[
+			null,
+			"s",
+			{ spotId: "Z", startMs: 0, endMs: 500 },
+			{ spotId: "A", startMs: "0", endMs: 500 },
+			{ spotId: "A", startMs: 0, endMs: Number.NaN },
+		],
+		["A"],
+		0,
+		1000,
+	);
+	assert.deepEqual(noisy, clean);
+});
