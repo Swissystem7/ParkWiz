@@ -90,3 +90,58 @@ test("functions do not mutate inputs", () => {
     canReserve(original, { id: "y", spotId: "A-01", start: 1500, end: 2500 })
     assert.deepEqual(original, copy)
 })
+
+test("validateReservation reports every bad field and rejects non-objects", () => {
+    for (const bad of [null, "r1", 5, ["r1"]]) {
+        assert.deepEqual(validateReservation(bad), {
+            valid: false,
+            errors: ["Reservation must be a non-null object"],
+        })
+    }
+    const result = validateReservation({ id: "  ", spotId: "a1", start: "nope", end: -5 })
+    assert.equal(result.valid, false)
+    assert.ok(result.errors.includes("id must be a non-empty string"))
+    assert.ok(result.errors.includes("start must be a positive timestamp"))
+    assert.ok(result.errors.includes("end must be a positive timestamp"))
+})
+
+test("validateReservation parses ISO string timestamps", () => {
+    const result = validateReservation({
+        id: "r1",
+        spotId: "a1",
+        start: "2026-01-01T10:00:00Z",
+        end: "2026-01-01T11:00:00Z",
+    })
+    assert.equal(result.valid, true)
+    assert.equal(result.reservation.start, Date.parse("2026-01-01T10:00:00Z"))
+    assert.equal(result.reservation.end, Date.parse("2026-01-01T11:00:00Z"))
+})
+
+test("findConflicts lists invalid rows and sorts pairs by both ids", () => {
+    const { conflicts, invalid } = findConflicts([
+        { id: "a", spotId: "a1", start: 1000, end: 5000 },
+        { id: "c", spotId: "a1", start: 1000, end: 5000 },
+        { id: "b", spotId: "a1", start: 1000, end: 5000 },
+        { id: "b", spotId: "a1", start: 1000, end: 5000 },
+        null,
+        { id: "x", spotId: "a1", start: 3000, end: 1000 },
+    ])
+    assert.deepEqual(conflicts, [
+        { a: "a", b: "b" },
+        { a: "a", b: "b" },
+        { a: "a", b: "c" },
+        { a: "b", b: "b" },
+        { a: "b", b: "c" },
+        { a: "b", b: "c" },
+    ])
+    assert.deepEqual(
+        invalid.map((i) => i.id),
+        [null, "x"],
+    )
+})
+
+test("canReserve rejects an invalid candidate with its errors", () => {
+    const result = canReserve([], { id: "", spotId: "a1", start: 1000, end: 2000 })
+    assert.equal(result.ok, false)
+    assert.ok(result.errors.includes("id must be a non-empty string"))
+})
