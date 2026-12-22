@@ -115,3 +115,13 @@ test("inputs not mutated", () => {
 	assert.deepEqual(events, eventsCopy);
 	assert.deepEqual(weekendDays, weekendDaysCopy);
 });
+
+test("entries with overflowing or out-of-range times are skipped", () => {
+	const overflow = weekendEntryShare(
+		[{ state: "occupied", at: Number.MAX_VALUE }],
+		Number.MAX_VALUE / 60000,
+	);
+	assert.deepEqual(overflow, { total: 0, weekend: 0, share: 0 });
+	const outOfRange = weekendEntryShare([{ state: "occupied", at: 9e15 }]);
+	assert.deepEqual(outOfRange, { total: 0, weekend: 0, share: 0 });
+});
