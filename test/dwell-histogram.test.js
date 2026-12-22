@@ -137,3 +137,34 @@ test('9. malformed input: non-array, missing fields, non-finite timestamps handl
   assert.ok(Array.isArray(histMalformed));
   assert.equal(histMalformed.length, 6); // default fallback has 5 edges -> 6 buckets
 });
+
+test('9. Date timestamps, same-time ordering and unusable timestamps', () => {
+  const t0 = new Date('2026-01-01T10:00:00Z');
+  const t1 = new Date('2026-01-01T10:30:00Z');
+  const dwells = computeDwells([
+    { spotId: 'A', occupied: true, ts: t0 },
+    // Same timestamp as the next event: original order decides (end first, then a new start).
+    { spotId: 'A', occupied: false, ts: t1 },
+    { spotId: 'A', occupied: true, ts: t1 },
+    { spotId: 'B', occupied: true, ts: new Date('not a date') },
+    { spotId: 'B', occupied: true, ts: true },
+    { spotId: 'B', occupied: true, ts: null },
+  ]);
+  assert.equal(dwells.length, 1);
+  assert.equal(dwells[0].spotId, 'A');
+  assert.equal(dwells[0].minutes, 30);
+});
+
+test('10. histogram takes plain numbers, skips junk, and falls back on empty edges', () => {
+  const hist = buildHistogram([5, 45, 'x', null, { minutes: NaN }], []);
+  assert.equal(hist[0].label, '<15');
+  assert.equal(hist[0].count, 1);
+  assert.equal(hist[2].count, 1); // 45 -> 30-60
+  const total = hist.reduce((s, b) => s + b.count, 0);
+  assert.equal(total, 2);
+});
+
+test('11. a non-numeric edge falls back to the default edges', () => {
+  const hist = buildHistogram([5], [10, 'abc']);
+  assert.equal(hist[0].label, '<15');
+});
