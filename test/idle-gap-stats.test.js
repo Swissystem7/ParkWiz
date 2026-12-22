@@ -112,3 +112,7 @@ test('inputs not mutated', () => {
 	assert.equal(res.length, 1);
 	assert.equal(res[0].spotId, 'A-1');
 });
+
+test('averageIdleMs is 0 when no row carries a usable gap', () => {
+	assert.equal(averageIdleMs([null, { gaps: 'x' }, { gaps: [-1, Number.NaN, '5'] }]), 0);
+});
