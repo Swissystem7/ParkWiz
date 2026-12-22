@@ -150,3 +150,10 @@ test("handles non-finite offsetMinutes by defaulting to 0 and supports empty arr
 	assert.strictEqual(hourlyNetFlow(events, "120")[4], 1);
 	assert.deepStrictEqual(hourlyNetFlow([]), new Array(24).fill(0));
 });
+
+test("events whose shifted time overflows are skipped", () => {
+	assert.deepEqual(
+		hourlyNetFlow([{ state: "occupied", at: Number.MAX_VALUE }], Number.MAX_VALUE / 60000),
+		hourlyNetFlow([]),
+	);
+});
