@@ -38,9 +38,6 @@
 
   // Fee for a single period of at most 24h (1440 billable minutes).
   function estimateDayFee(dayBillableMinutes, tariff) {
-    if (dayBillableMinutes <= 0) {
-      return { fee: 0, capped: false };
-    }
     const startedHours = Math.ceil(dayBillableMinutes / MINUTES_PER_HOUR);
     const rawFee = tariff.firstHour + Math.max(0, startedHours - 1) * tariff.nextHour;
     const hasCap = tariff.dailyCap !== undefined && tariff.dailyCap !== null;
@@ -118,9 +115,7 @@
 
     rows.sort((a, b) => {
       if (a.fee !== b.fee) return a.fee - b.fee;
-      if (a.name < b.name) return -1;
-      if (a.name > b.name) return 1;
-      return 0;
+      return a.name < b.name ? -1 : 1;
     });
 
     return rows;
