@@ -165,6 +165,7 @@ test('compareTariffs sorts by fee ascending then name and omits invalid tariffs'
     zeta: { firstHour: 20, nextHour: 10 },
     beta: { firstHour: 10, nextHour: 5 },
     alpha: { firstHour: 10, nextHour: 5 },
+    gamma: { firstHour: 10, nextHour: 5 },
     broken: { firstHour: -1, nextHour: 5 },
     missing: null,
   };
@@ -172,9 +173,20 @@ test('compareTariffs sorts by fee ascending then name and omits invalid tariffs'
   assert.deepEqual(parkingFee.compareTariffs(90, tariffs), [
     { name: 'alpha', fee: 15 },
     { name: 'beta', fee: 15 },
+    { name: 'gamma', fee: 15 },
     { name: 'zeta', fee: 30 },
   ]);
 
   assert.deepEqual(parkingFee.compareTariffs(60, null), []);
   assert.deepEqual(parkingFee.compareTariffs(60, []), []);
+});
+
+test('zero-rate tariff and explicit null dailyCap return 0 and uncapped', () => {
+  const freeTariff = { firstHour: 0, nextHour: 0, dailyCap: null };
+  assert.deepEqual(parkingFee.estimateFee(120, freeTariff), {
+    minutes: 120,
+    billableMinutes: 120,
+    fee: 0,
+    capped: false,
+  });
 });
