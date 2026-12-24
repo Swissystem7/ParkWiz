@@ -1496,7 +1496,9 @@ function getVehicle() {
 function setVehicle(id) {
   localStorage.setItem('pw_vehicle', id);
   renderSidePanel();
-  if (selectedStreetIdx !== null) selectStreet(selectedStreetIdx);
+  if (selectedStreetIdx !== null && document.getElementById('streetCardOverlay').classList.contains('show')) {
+    renderStreetCard(selectedStreetIdx, false);
+  }
 }
 // מרווח משוער ברחוב (דטרמיניסטי לפי אינדקס + זמינות; בגרסה אמיתית: מנתוני checkout של הרכב האחרון)
 function streetGap(idx) {
@@ -2150,7 +2152,6 @@ function selectStreet(idx) {
 function closeStreetCard(e) {
   if (e && e.target && e.target !== document.getElementById('streetCardOverlay') && !e.target.closest('#scCloseBtn')) return;
   document.getElementById('streetCardOverlay').classList.remove('show');
-  selectedStreetIdx = null;
   renderAll();
 }
 
@@ -2461,15 +2462,9 @@ function startLeaving() {
   if (!requireSelectedStreet()) return;
   leavingParkType = null;
   leavingDelayMin = 0;
-  document.getElementById('leavingStep0').style.display = 'block';
-  document.querySelectorAll('#leavingStep0 .leaving-type-btn').forEach(b=>b.classList.remove('chosen'));
-  document.getElementById('leavingStep1').style.display = 'none';
-  document.getElementById('leavingStep2').style.display = 'none';
-  document.getElementById('leavingStep3').style.display = 'none';
-  document.querySelectorAll('.leaving-type-btn').forEach(b=>b.classList.remove('chosen'));
-  document.getElementById('spotsSlider').value = 1;
-  document.getElementById('sliderVal').textContent = '1';
-  document.getElementById('leavingOverlay').classList.add('show');
+  const overlay = document.getElementById('leavingOverlay');
+  if (overlay) overlay.classList.remove('show');
+  doReportLeaving(1, 15);
 }
 
 function leavingPickType(type, btn) {
@@ -2638,6 +2633,43 @@ function showToast(msg) {
   setTimeout(()=>t.classList.remove('show'), 2800);
 }
 
+function openMapView() {
+  const hero = document.getElementById('atidimWelcomeHero');
+  if (hero && !hero.hidden) {
+    hero.hidden = true;
+    try { sessionStorage.setItem('parkwiz_hero_dismissed', '1'); } catch (_) {}
+  }
+  if (historyOpen) {
+    historyOpen = false;
+    const sheet = document.getElementById('historySheet');
+    if (sheet) {
+      sheet.classList.remove('open');
+      sheet.setAttribute('aria-hidden', 'true');
+    }
+  }
+  ['profileOverlay', 'streetCardOverlay', 'leavingOverlay', 'recoCard'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('show');
+  });
+  if (typeof closeAutocomplete === 'function') closeAutocomplete();
+  const panel = document.getElementById('sidePanel');
+  if (panel && panel.classList.contains('expanded')) {
+    panel.classList.remove('expanded');
+    const btn = document.getElementById('sideSheetToggle');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    const label = document.getElementById('sideSheetToggleLabel');
+    if (label) label.textContent = 'רחובות קרובים';
+  }
+  const mapWrap = document.getElementById('mapWrap');
+  if (mapWrap && typeof mapWrap.scrollIntoView === 'function') {
+    mapWrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if (typeof realMap !== 'undefined' && realMap) {
+    realMap.invalidateSize();
+    setTimeout(() => realMap.invalidateSize(), 320);
+  }
+}
+
 function switchNav(tab) {
   document.querySelectorAll('.nav-tab').forEach(b => {
     b.classList.remove('active');
@@ -2648,6 +2680,7 @@ function switchNav(tab) {
     activeBtn.classList.add('active');
     activeBtn.setAttribute('aria-current', 'page');
   }
+  if (tab==='map') openMapView();
   if (tab==='search') document.getElementById('searchInput').focus();
   if (tab==='profile') openProfile();
 }

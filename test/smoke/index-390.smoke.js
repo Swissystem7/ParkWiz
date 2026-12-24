@@ -155,3 +155,36 @@ test('nothing overflows the 390px viewport sideways (RTL layout)', async (t) => 
     await context.close();
   }
 });
+
+test('bottom-bar Map opens map view and I am leaving works in one tap', async (t) => {
+  if (!chromium || !browser) {
+    t.skip('playwright not installed in environment');
+    return;
+  }
+  const { context, page, errors } = await openPage(browser, base);
+  try {
+    // Dismiss welcome hero if visible
+    const dismiss = page.locator('#btnDismissHero');
+    if (await dismiss.isVisible()) await dismiss.click();
+
+    // Open history sheet, then tap bottom-bar "מפה" — must close history and return to map view
+    await page.locator('#navHistory').click();
+    assert.equal(await page.locator('#historySheet').evaluate((el) => el.classList.contains('open')), true);
+    await page.locator('#navMap').click();
+    assert.equal(await page.locator('#historySheet').evaluate((el) => el.classList.contains('open')), false);
+    assert.equal(await page.locator('#navMap').getAttribute('aria-current'), 'page');
+
+    // Select first street, close street card, then tap "אני עוזב!" once
+    await page.locator('#sideSheetToggle').click();
+    await page.locator('#spotsList .spot-item').first().click();
+    await page.locator('#scCloseBtn').click();
+    const beforeReports = await page.evaluate(() => PW_COMMUNITY_REPORTS.length);
+    await page.locator('#navReport').click();
+    assert.equal(await page.locator('#leavingOverlay').evaluate((el) => el.classList.contains('show')), false);
+    const afterReports = await page.evaluate(() => PW_COMMUNITY_REPORTS.length);
+    assert.equal(afterReports, beforeReports + 1, 'one tap on "אני עוזב!" must record a report immediately');
+    assert.deepEqual(errors, [], 'console / page errors:\n' + errors.join('\n'));
+  } finally {
+    await context.close();
+  }
+});
