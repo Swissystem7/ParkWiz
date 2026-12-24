@@ -221,11 +221,11 @@ test("returns false for a point on an edge's line but past either end of the edg
 		{ x: 10, y: 10 },
 		{ x: 0, y: 10 },
 	];
-	// Colinear with the bottom edge, before its start (dot product < 0).
+	// Collinear with the bottom edge, before its start (dot product < 0).
 	assert.strictEqual(isWithinGeofence({ x: -5, y: 0 }, square), false);
-	// Colinear with the bottom edge, beyond its end (dot product > squared length).
+	// Collinear with the bottom edge, beyond its end (dot product > squared length).
 	assert.strictEqual(isWithinGeofence({ x: 15, y: 0 }, square), false);
-	// Colinear with the left edge, above and below the polygon.
+	// Collinear with the left edge, above and below the polygon.
 	assert.strictEqual(isWithinGeofence({ x: 0, y: 12 }, square), false);
 	assert.strictEqual(isWithinGeofence({ x: 0, y: -3 }, square), false);
 });

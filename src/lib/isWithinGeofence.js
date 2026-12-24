@@ -31,7 +31,7 @@ function toCoordinate(coord) {
 function pointOnSegment(p, a, b) {
 	const epsilon = 1e-12;
 
-	// Vector cross product should be zero for colinearity
+	// Vector cross product should be zero for collinearity
 	const cross =
 		(b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
 	if (Math.abs(cross) > epsilon) {
