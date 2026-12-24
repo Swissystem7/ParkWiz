@@ -1,64 +1,92 @@
 // Spot session counting utility.
 //
 // Provides a pure function that aggregates completed parking sessions per
-// spot. The implementation follows the same coding style as the other
-// library files (CommonJS, tabs for indentation, double‑quoted strings, no
-// semicolons).
+// spot from either state transition events ({spotId, state}) or completed
+// session records ({spotId, startMs, endMs}).
 
 "use strict";
 
 /**
  * Count completed parking sessions per spot.
  *
- * @param {Array} sessions – Array of objects {spotId, startMs, endMs}.
- *   * spotId must be a non‑empty string (after trimming).
- *   * startMs and endMs must be finite numbers, with endMs >= startMs.
+ * @param {Array} items - Array of state events ({spotId, state: "occupied" | "free"})
+ *   or session objects ({spotId, startMs, endMs}).
+ *   * spotId must be a non-empty string (after trimming).
+ *   * For state events, a completed session is an "occupied" -> "free" transition.
+ *   * For session objects, startMs and endMs must be finite numbers with endMs >= startMs.
  *   Invalid entries are ignored.
  *
- * @returns {Array<{spotId:string, sessions:number}>} – Sorted list of spot
+ * @returns {Array<{spotId: string, sessions: number}>} Sorted list of spot
  *   counts. Sorted by descending session count, then ascending spotId.
- *   Returns an empty array for non‑array input.
+ *   Returns an empty array for non-array input.
  */
-function spotSessionCounts(sessions) {
-	if (!Array.isArray(sessions)) {
+function spotSessionCounts(items) {
+	if (!Array.isArray(items)) {
 		return [];
 	}
 
-	const counts = new Map(); // spotId → count
+	const spots = new Map();
 
-	sessions.forEach((s) => {
-		if (!s || typeof s !== "object") {
-			return;
+	for (const item of items) {
+		if (item === null || typeof item !== "object") {
+			continue;
 		}
 
-		const spotIdRaw = typeof s.spotId === "string" ? s.spotId : "";
-		const spotId = spotIdRaw.trim();
+		const spotId = typeof item.spotId === "string" ? item.spotId.trim() : "";
 		if (!spotId) {
-			return;
+			continue;
 		}
 
-		const start = Number(s.startMs);
-		const end = Number(s.endMs);
+		const state = item.state;
+		if (state === "occupied" || state === "free") {
+			const existing = spots.get(spotId);
+			if (!existing) {
+				spots.set(spotId, { state, sessions: 0 });
+				continue;
+			}
+
+			if (existing.state === state) {
+				continue;
+			}
+
+			if (existing.state === "occupied" && state === "free") {
+				existing.sessions += 1;
+			}
+
+			existing.state = state;
+			continue;
+		}
+
+		const start = Number(item.startMs);
+		const end = Number(item.endMs);
 		if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) {
-			return;
+			continue;
 		}
 
-		const prev = counts.get(spotId) || 0;
-		counts.set(spotId, prev + 1);
-	});
+		const existing = spots.get(spotId);
+		if (!existing) {
+			spots.set(spotId, { state: null, sessions: 1 });
+		} else {
+			existing.sessions += 1;
+		}
+	}
 
-	// Convert map to array of objects.
-	const result = Array.from(counts, ([spotId, sessions]) => ({
-		spotId,
-		sessions,
-	}));
+	const result = [];
+	for (const [spotId, entry] of spots.entries()) {
+		result.push({ spotId, sessions: entry.sessions });
+	}
 
-	// Sort: descending sessions, then ascending spotId.
 	result.sort((a, b) => {
 		if (b.sessions !== a.sessions) {
 			return b.sessions - a.sessions;
 		}
-		return a.spotId < b.spotId ? -1 : a.spotId > b.spotId ? 1 : 0;
+		if (a.spotId < b.spotId) {
+			return -1;
+		}
+		if (a.spotId > b.spotId) {
+			return 1;
+		}
+		return 0;
 	});
 
 	return result;
