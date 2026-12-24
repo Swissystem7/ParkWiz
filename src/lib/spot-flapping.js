@@ -98,9 +98,7 @@
 
     flapping.sort((a, b) => {
       if (b.maxChanges !== a.maxChanges) return b.maxChanges - a.maxChanges;
-      if (a.spotId < b.spotId) return -1;
-      if (a.spotId > b.spotId) return 1;
-      return 0;
+      return a.spotId < b.spotId ? -1 : 1;
     });
 
     return flapping;
