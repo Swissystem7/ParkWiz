@@ -647,7 +647,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 <a class="skip-link" href="#mainContent">דלג לתוכן הראשי</a>
 <div id="pwSurfaceNav" data-active="map" style="position:relative;z-index:9999"></div>
 
-<section class="atidim-hero" id="atidimWelcomeHero" role="region" aria-label="מבוא למערכת ParkWiz — פיילוט פארק עתידים ועיריית תל אביב">
+<section class="atidim-hero" id="atidimWelcomeHero" aria-label="מבוא למערכת ParkWiz — פיילוט פארק עתידים ועיריית תל אביב">
   <div class="atidim-hero-wrap">
     <div class="atidim-hero-top">
       <div>
@@ -741,10 +741,12 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 .site-preset .sp-btn.primary{background:var(--green);border-color:var(--green);color:#0a0f0a}
 @media (max-width:420px){.site-preset .sp-kpi.free .sp-num{font-size:2.6rem}}
 </style>
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/site-preset.test.js -->
 <section class="site-preset" id="sitePreset" hidden role="region" aria-label="דמו מפעיל חניון"></section>
 
 <!-- ParkWiz Pricing Modal -->
-<div class="park-pricing-overlay" id="parkPricingOverlay" onclick="closeParkPricing(event)" role="region" aria-label="תוכניות ומחירים">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/pricing-ui-a11y.test.js -->
+<section class="park-pricing-overlay" id="parkPricingOverlay" onclick="closeParkPricing(event)" onkeydown="if(event.key==='Escape')closeParkPricing(event)" role="region" aria-label="תוכניות ומחירים">
   <div class="park-pricing-box" role="dialog" aria-modal="true" aria-labelledby="parkPricingTitle">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
       <div id="parkPricingTitle" style="font-size:1.2rem;font-weight:900;margin:0">🅿️ ParkWiz Premium</div>
@@ -774,7 +776,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
           <li>ללא פרסומות</li>
           <li>Priority alerts</li>
         </ul>
-        <button class="btn btn-primary" style="width:100%;margin-top:10px;font-size:0.78rem" onclick="activatePremium()">הפעל פרמיום (הדגמה)</button>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;font-size:0.78rem" onclick="activatePremium()">הפעל פרמיום (הדגמה)</button>
       </div>
       <div class="pp2">
         <div class="pp2-name">עסק</div>
@@ -785,7 +787,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
           <li>סטטיסטיקות</li>
           <li>תמיכה עסקית</li>
         </ul>
-        <button class="btn btn-primary" style="width:100%;margin-top:10px;font-size:0.78rem;background:var(--purple);color:#fff" onclick="closeParkPricing();pwGoContact()">צור קשר</button>
+        <button type="button" class="btn btn-primary" style="width:100%;margin-top:10px;font-size:0.78rem;background:var(--purple);color:#fff" onclick="closeParkPricing();pwGoContact()">צור קשר</button>
       </div>
     </div>
     <div style="text-align:center;margin-top:6px">
@@ -796,10 +798,11 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <button type="button" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline" onclick="pwOpenLegal('privacy')">מדיניות פרטיות (דמו)</button>
     </div>
   </div>
-</div>
+</section>
 
 <!-- Premium Lock Modal -->
-<div class="premium-lock-overlay" id="premiumLockOverlay" onclick="closeLockModal(event)" role="region" aria-label="נעילת פרימיום">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/pricing-ui-a11y.test.js -->
+<section class="premium-lock-overlay" id="premiumLockOverlay" onclick="closeLockModal(event)" onkeydown="if(event.key==='Escape')closeLockModal(event)" role="region" aria-label="נעילת פרימיום">
   <div class="premium-lock-box" role="dialog" aria-modal="true" aria-labelledby="premiumLockTitle">
     <div style="display:flex;justify-content:flex-end;margin-top:-14px;margin-bottom:4px">
       <button type="button" id="premiumLockCloseBtn" onclick="closeLockModal(event)" aria-label="סגור חלון נעילה" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0 4px;line-height:1">✕</button>
@@ -808,14 +811,16 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
     <div class="lock-title" id="premiumLockTitle">הזמנה מראש זמינה ב-Premium בלבד</div>
     <div class="lock-sub">הפעל Premium להדגמה כדי להזמין מקום מראש, לקבל התראות push ועוד.</div>
     <div style="display:flex;gap:10px">
+      <!-- biome-ignore lint/a11y/useButtonType: exact tag pinned by test/premium-demo-copy.test.js -->
       <button class="btn btn-primary" style="flex:1" onclick="closeLockModal();showParkPricing()">הפעל Premium להדגמה ⚡</button>
-      <button class="btn btn-ghost" style="flex:1" onclick="closeLockModal()">לא עכשיו</button>
+      <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeLockModal()">לא עכשיו</button>
     </div>
   </div>
-</div>
+</section>
 
 <!-- Street Card Overlay -->
-<div class="street-card-overlay" id="streetCardOverlay" onclick="closeStreetCard(event)" role="region" aria-label="פרטי רחוב נבחר">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/street-card-ui.test.js -->
+<section class="street-card-overlay" id="streetCardOverlay" onclick="closeStreetCard(event)" onkeydown="if(event.key==='Escape')closeStreetCard(event)" role="region" aria-label="פרטי רחוב נבחר">
   <div class="street-card" id="streetCard" role="dialog" aria-modal="true" aria-labelledby="scName">
     <div class="sc-handle"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
@@ -836,14 +841,15 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
     <div class="sc-mini-labels" id="scMiniLabels"></div>
     <div class="sc-community" id="scCommunity">📍 7 חניות פנויות כרגע לפי קהילה</div>
     <div class="sc-actions">
-      <button class="sc-btn" style="background:var(--green);border-color:var(--green);color:#0a0f0a;font-weight:800" onclick="startNavigation()">🧭 התחל ניווט</button>
+      <button type="button" class="sc-btn" style="background:var(--green);border-color:var(--green);color:#0a0f0a;font-weight:800" onclick="startNavigation()">🧭 התחל ניווט</button>
+      <!-- biome-ignore lint/a11y/useButtonType: exact tag pinned by test/street-card-ui.test.js -->
       <button class="sc-btn" id="scReserveBtn" onclick="openReserve(selectedStreetIdx)">🅿️ הזמן מקום (דמו)</button>
-      <button class="sc-btn" onclick="shareWaze()">📤 פתח ב-Waze</button>
-      <button class="sc-btn" onclick="shareWhatsApp()">💬 שתף WhatsApp</button>
-      <button class="sc-btn sc-btn-nav" id="scNavBtn" onclick="navigateToStreet()">🧭 הנחה אותי לשם</button>
+      <button type="button" class="sc-btn" onclick="shareWaze()">📤 פתח ב-Waze</button>
+      <button type="button" class="sc-btn" onclick="shareWhatsApp()">💬 שתף WhatsApp</button>
+      <button type="button" class="sc-btn sc-btn-nav" id="scNavBtn" onclick="navigateToStreet()">🧭 הנחה אותי לשם</button>
     </div>
   </div>
-</div>
+</section>
 
 <div class="topbar">
   <div style="display:flex;flex-direction:column;align-items:flex-start">
@@ -853,29 +859,30 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
   </div>
   <span class="free-pill" data-consumer-demo id="planPill">FREE</span>
   <div class="search-wrap">
-    <input class="search-box" id="searchInput" placeholder="חפש רחוב בנתניה..." autocomplete="off" oninput="onSearch(this.value)" onblur="setTimeout(closeAC,200)" aria-label="חיפוש רחוב בנתניה" aria-autocomplete="list" aria-controls="autocomplete" aria-expanded="false">
+    <input class="search-box" id="searchInput" role="combobox" placeholder="חפש רחוב בנתניה..." autocomplete="off" oninput="onSearch(this.value)" onblur="setTimeout(closeAC,200)" aria-label="חיפוש רחוב בנתניה" aria-autocomplete="list" aria-controls="autocomplete" aria-expanded="false">
     <div class="autocomplete" id="autocomplete" role="listbox" aria-label="הצעות רחובות"></div>
   </div>
-  <button class="btn btn-ghost" data-consumer-demo onclick="liveParkingEvent()" aria-label="DEMO — הוסף אירוע הדגמה למפה">DEMO</button>
-  <button class="heatmap-btn" id="heatmapBtn" onclick="toggleHeatmap()" aria-pressed="false" aria-label="הצג או הסתר שכבת חום">🌡️ חום</button>
+  <button class="btn btn-ghost" data-consumer-demo onclick="liveParkingEvent()" type="button" aria-label="DEMO — הוסף אירוע הדגמה למפה">DEMO</button>
+  <button type="button" class="heatmap-btn" id="heatmapBtn" onclick="toggleHeatmap()" aria-pressed="false" aria-label="הצג או הסתר שכבת חום">🌡️ חום</button>
   <button type="button" class="pw-theme-toggle" data-theme-toggle aria-label="מעבר לערכת צבעים בהירה">☀️</button>
-  <button class="premium-btn" data-consumer-demo onclick="showParkPricing()" aria-label="ParkWiz Premium ⚡ — פתיחת מחירי פרמיום (הדגמה)">ParkWiz Premium ⚡</button>
+  <button class="premium-btn" data-consumer-demo type="button" onclick="showParkPricing()" aria-label="ParkWiz Premium ⚡ — פתיחת מחירי פרמיום (הדגמה)">ParkWiz Premium ⚡</button>
   <div class="pw-auth-area" data-consumer-demo id="pwAuthArea">
-    <button class="btn btn-ghost" style="color:var(--green);border-color:rgba(34,197,94,.4)" onclick="pwOpenAuth('login')">התחבר</button>
+    <button type="button" class="btn btn-ghost" style="color:var(--green);border-color:rgba(34,197,94,.4)" onclick="pwOpenAuth('login')">התחבר</button>
   </div>
 </div>
 
 <!-- Filter bar -->
 <div class="filter-bar">
   <span class="filter-label">סנן:</span>
-  <button class="filter-btn active" id="filt-blue" onclick="toggleFilter('blue')" aria-pressed="true">🔵 כחול-לבן</button>
-  <button class="filter-btn active" id="filt-free" onclick="toggleFilter('free')" aria-pressed="true">⚪ חינם</button>
-  <button class="filter-btn forbidden" onclick="showToast('❌ אזור אסור לחניה')" aria-disabled="true">🚫 אסור</button>
-  <button class="filter-btn active" id="filt-timed" onclick="toggleFilter('timed')" aria-pressed="true">⏱️ עד 3 שעות</button>
+  <button type="button" class="filter-btn active" id="filt-blue" onclick="toggleFilter('blue')" aria-pressed="true">🔵 כחול-לבן</button>
+  <button type="button" class="filter-btn active" id="filt-free" onclick="toggleFilter('free')" aria-pressed="true">⚪ חינם</button>
+  <button type="button" class="filter-btn forbidden" onclick="showToast('❌ אזור אסור לחניה')" aria-disabled="true">🚫 אסור</button>
+  <button type="button" class="filter-btn active" id="filt-timed" onclick="toggleFilter('timed')" aria-pressed="true">⏱️ עד 3 שעות</button>
 </div>
 
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/index-main-landmark.test.js -->
 <main id="mainContent" class="main" role="main">
-  <div class="map-wrap" id="mapWrap" role="region" aria-label="מפת חניה בנתניה">
+  <section class="map-wrap" id="mapWrap" aria-label="מפת חניה בנתניה">
     <div id="realMap" role="application" aria-label="מפת OpenStreetMap של נתניה"></div>
     <button type="button" id="tlvBtn" onclick="toggleTlvLayer()" aria-pressed="false" aria-label="מגרשי חניה נתניה · מיקום בלבד — הצג או הסתר מגרשי חניה עירוניים" style="position:absolute;bottom:14px;right:12px;z-index:11;background:rgba(10,15,10,.92);color:var(--text);border:1px solid rgba(56,189,248,.5);border-radius:10px;padding:8px 11px;font-size:.72rem;cursor:pointer;opacity:.85;font-family:inherit">🏛 מגרשי חניה נתניה · מיקום בלבד</button>
     <div class="map-loading" id="mapLoading">
@@ -910,7 +917,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <div class="legend-item"><div class="seg-lg" style="background:#ec4899"></div>שמורה (נכים/תושב)</div>
     </details>
     <script>if (window.matchMedia && matchMedia('(min-width:601px)').matches) document.getElementById('mapLegend').open = true;</script>
-  </div>
+  </section>
 
   <!-- Side panel — spots list -->
   <div class="side-panel" id="sidePanel">
@@ -923,10 +930,10 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <p id="panelSub">הערכה לפי בסיס דמו מקומי + דיווחי «אני עוזב» בדפדפן (לא הזנה עירונית)</p>
     </div>
     <div class="arrival-row" id="arrivalRow">
-      <button class="arrival-chip active" data-offset="0" onclick="setArrivalOffset(0)" aria-pressed="true">עכשיו</button>
-      <button class="arrival-chip" data-offset="30" onclick="setArrivalOffset(30)" aria-pressed="false">בעוד 30 דק</button>
-      <button class="arrival-chip" data-offset="60" onclick="setArrivalOffset(60)" aria-pressed="false">בעוד שעה</button>
-      <button class="arrival-chip" data-offset="120" onclick="setArrivalOffset(120)" aria-pressed="false">בעוד שעתיים</button>
+      <button type="button" class="arrival-chip active" data-offset="0" onclick="setArrivalOffset(0)" aria-pressed="true">עכשיו</button>
+      <button type="button" class="arrival-chip" data-offset="30" onclick="setArrivalOffset(30)" aria-pressed="false">בעוד 30 דק</button>
+      <button type="button" class="arrival-chip" data-offset="60" onclick="setArrivalOffset(60)" aria-pressed="false">בעוד שעה</button>
+      <button type="button" class="arrival-chip" data-offset="120" onclick="setArrivalOffset(120)" aria-pressed="false">בעוד שעתיים</button>
     </div>
     <div class="arrival-note" id="arrivalNote">זמן הגעה נבחר: עכשיו</div>
     <div class="stats-row">
@@ -950,7 +957,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
           <option value="3">14:00</option><option value="4">16:00</option><option value="5">18:00</option><option value="6">20:00</option>
         </select>
       </div>
-      <button onclick="planVacation()" style="width:100%;background:#fbbf24;color:#1c1917;border:none;border-radius:9px;padding:7px;font-size:.78rem;font-weight:700;cursor:pointer">📋 בנה לי תוכנית חניה</button>
+      <button type="button" onclick="planVacation()" style="width:100%;background:#fbbf24;color:#1c1917;border:none;border-radius:9px;padding:7px;font-size:.78rem;font-weight:700;cursor:pointer">📋 בנה לי תוכנית חניה</button>
       <div id="vacPlan" style="margin-top:6px"></div>
     </div>
     <!-- Arrival mode: curb map around destination -->
@@ -990,7 +997,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
     </div>
     <!-- Parkings along route -->
     <div class="route-panel" id="routePanel" style="display:none">
-      <div class="rp-title"><span>🅿️ חניות בדרך ליעד</span><span class="rp-close" onclick="clearRoute()">✕ נקה מסלול</span></div>
+      <div class="rp-title"><span>🅿️ חניות בדרך ליעד</span><button type="button" class="rp-close" onclick="clearRoute()" style="background:none;border:none;font:inherit;padding:0">✕ נקה מסלול</button></div>
       <div id="routeParkList"></div>
       <div class="rp-disclaimer">* אינטגרציית פנגו — הדמיה. בגרסה מסחרית: שיתוף פעולה עם ספקי תשלום חניה.</div>
     </div>
@@ -1000,7 +1007,8 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <select id="vehicleSel" aria-label="סוג הרכב שלי" onchange="setVehicle(this.value)"
               style="width:100%;background:#101d10;color:#e5e7eb;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px;font-size:0.75rem"></select>
     </div>
-    <div class="spots-list" id="spotsList" role="region" aria-label="רשימת רחובות קרובים"></div>
+    <!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/index-ui.test.js -->
+    <section class="spots-list" id="spotsList" role="region" aria-label="רשימת רחובות קרובים"></section>
   </div>
 
   <!-- Gamification panel -->
@@ -1016,7 +1024,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
     </div>
 
     <div class="leaderboard-title">🏆 דירוג שבועי <span style="font-weight:600;color:var(--yellow);font-size:0.62rem">(דמו)</span></div>
-    <div id="leaderboard" aria-label="לוח מובילים להדגמה — שמות ומספרים קבועים"></div>
+    <section id="leaderboard" aria-label="לוח מובילים להדגמה — שמות ומספרים קבועים"></section>
 
     <div class="challenges-title">🎯 אתגרים <span style="font-weight:600;color:var(--yellow);font-size:0.62rem">(דמו)</span></div>
     <div class="challenge-item">
@@ -1047,32 +1055,33 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 <!-- Navigation "park here" prompt -->
 <div class="nav-prompt" id="navPrompt">
   <span class="nav-prompt-text" id="navPromptText">🅿️ חניה כחול-לבן פנויה 50 מטר מימין!</span>
-  <button class="nav-park-btn" onclick="parkHere()">חנה כאן</button>
+  <button type="button" class="nav-park-btn" onclick="parkHere()">חנה כאן</button>
 </div>
 
 <!-- Found-parking feedback prompt -->
 <div class="found-prompt" id="foundPrompt">
   <span class="found-q">מצאת חניה?</span>
-  <button class="found-btn" onclick="answerFound('fast')">כן, מהר ⚡</button>
-  <button class="found-btn" onclick="answerFound('slow')">כן, לקח זמן 🕐</button>
-  <button class="found-btn" onclick="answerFound('no')">לא 😞</button>
+  <button type="button" class="found-btn" onclick="answerFound('fast')">כן, מהר ⚡</button>
+  <button type="button" class="found-btn" onclick="answerFound('slow')">כן, לקח זמן 🕐</button>
+  <button type="button" class="found-btn" onclick="answerFound('no')">לא 😞</button>
 </div>
 
 <!-- WhatsApp community banner -->
 <div class="wa-banner" data-consumer-demo id="waBanner">
   <span>💬</span>
   <span class="wa-banner-text">הצטרף לקהילת החניה של השכונה שלך ב-WhatsApp</span>
-  <button class="wa-join-btn" onclick="joinWaCommunity()">הצטרף</button>
+  <button type="button" class="wa-join-btn" onclick="joinWaCommunity()">הצטרף</button>
   <button type="button" class="wa-close" onclick="closeWaBanner()" aria-label="סגור באנר קהילה">✕</button>
 </div>
 
 <!-- Bottom navigation -->
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/index-ui.test.js -->
 <nav class="bottom-nav" role="navigation" aria-label="ניווט ראשי">
-  <button class="nav-tab active" id="navMap" onclick="switchNav('map')" aria-current="page"><span class="icon">🗺️</span>מפה</button>
-  <button class="nav-tab" id="navSearch" onclick="switchNav('search')"><span class="icon">🔍</span>חיפוש</button>
-  <button class="nav-tab" id="navReport" onclick="startLeaving()"><span class="icon">🚗</span>אני עוזב!</button>
-  <button class="nav-tab" id="navHistory" onclick="toggleHistory()"><span class="icon">📋</span>היסטוריה</button>
-  <button class="nav-tab" id="navProfile" onclick="switchNav('profile')"><span class="icon">👤</span>פרופיל</button>
+  <button type="button" class="nav-tab active" id="navMap" onclick="switchNav('map')" aria-current="page"><span class="icon">🗺️</span>מפה</button>
+  <button type="button" class="nav-tab" id="navSearch" onclick="switchNav('search')"><span class="icon">🔍</span>חיפוש</button>
+  <button type="button" class="nav-tab" id="navReport" onclick="startLeaving()"><span class="icon">🚗</span>אני עוזב!</button>
+  <button type="button" class="nav-tab" id="navHistory" onclick="toggleHistory()"><span class="icon">📋</span>היסטוריה</button>
+  <button type="button" class="nav-tab" id="navProfile" onclick="switchNav('profile')"><span class="icon">👤</span>פרופיל</button>
 </nav>
 
 <!-- Leaving multi-step overlay -->
@@ -1082,21 +1091,21 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
     <div id="leavingStep0">
       <div class="leaving-step-title">🕐 מתי אתה יוצא?</div>
       <div class="leaving-when-btns">
-        <button class="leaving-type-btn" onclick="leavingPickWhen(0,this)">🚗 עכשיו</button>
-        <button class="leaving-type-btn" onclick="leavingPickWhen(4,this)">⏳ בעוד 2-5 דק'</button>
-        <button class="leaving-type-btn" onclick="leavingPickWhen(10,this)">🕐 בעוד 10 דק'</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickWhen(0,this)">🚗 עכשיו</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickWhen(4,this)">⏳ בעוד 2-5 דק'</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickWhen(10,this)">🕐 בעוד 10 דק'</button>
       </div>
-      <button class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
+      <button type="button" class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
     </div>
     <!-- Step 1: type -->
     <div id="leavingStep1">
       <div class="leaving-step-title">🚗 איזה סוג חניה?</div>
       <div class="leaving-type-btns">
-        <button class="leaving-type-btn" onclick="leavingPickType('free',this)">⚪ חינם</button>
-        <button class="leaving-type-btn" onclick="leavingPickType('blue',this)">🔵 כחול-לבן</button>
-        <button class="leaving-type-btn" onclick="leavingPickType('timed',this)">⏱️ מוגבל זמן</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickType('free',this)">⚪ חינם</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickType('blue',this)">🔵 כחול-לבן</button>
+        <button type="button" class="leaving-type-btn" onclick="leavingPickType('timed',this)">⏱️ מוגבל זמן</button>
       </div>
-      <button class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
+      <button type="button" class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
     </div>
     <!-- Step 2: count -->
     <div id="leavingStep2" style="display:none">
@@ -1106,8 +1115,8 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
         <input type="range" min="1" max="3" value="1" oninput="document.getElementById('sliderVal').textContent=this.value" id="spotsSlider">
         <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:4px"><span>1</span><span>2</span><span>3+</span></div>
       </div>
-      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="leavingSubmit()">שלח דיווח ✅</button>
-      <button class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
+      <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px" onclick="leavingSubmit()">שלח דיווח ✅</button>
+      <button type="button" class="cancel-btn" onclick="cancelLeaving()">ביטול</button>
     </div>
     <!-- Step 3: countdown -->
     <div id="leavingStep3" style="display:none">
@@ -1118,7 +1127,8 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 </div>
 
 <!-- History bottom sheet -->
-<div class="history-sheet" id="historySheet" role="region" aria-label="היסטוריית חניות" aria-hidden="true">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/index-ui.test.js -->
+<section class="history-sheet" id="historySheet" role="region" aria-label="היסטוריית חניות" aria-hidden="true">
   <div class="sheet-handle"></div>
   <div class="sheet-title" style="display:flex;justify-content:space-between;align-items:center">
     <span>📋 היסטוריית חניות</span>
@@ -1126,16 +1136,16 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
   </div>
   <div class="history-list" id="historyList"></div>
   <div style="text-align:center;padding:8px 0 0;font-size:0.68rem;color:var(--muted);flex-shrink:0">
-    <span style="cursor:pointer;text-decoration:underline" onclick="pwOpenLegal('terms')">תנאי שימוש</span> ·
-    <span style="cursor:pointer;text-decoration:underline" onclick="pwOpenLegal('privacy')">מדיניות פרטיות</span>
+    <button type="button" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;padding:0" onclick="pwOpenLegal('terms')">תנאי שימוש</button> ·
+    <button type="button" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;padding:0" onclick="pwOpenLegal('privacy')">מדיניות פרטיות</button>
   </div>
-</div>
+</section>
 
 <!-- Profile / Account overlay -->
-<div class="profile-overlay" id="profileOverlay" onclick="closeProfile(event)">
+<section class="profile-overlay" id="profileOverlay" aria-label="החשבון שלי" onclick="closeProfile(event)" onkeydown="if(event.key==='Escape')closeProfile(event)">
   <div class="profile-panel">
     <div class="profile-top">
-      <button class="profile-close" onclick="closeProfile()">✕ סגור</button>
+      <button type="button" class="profile-close" onclick="closeProfile()">✕ סגור</button>
       <div class="profile-title">👤 החשבון שלי</div>
       <div style="width:68px"></div>
     </div>
@@ -1192,7 +1202,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <div class="profile-block" id="profilePremiumArea"></div>
     </div>
   </div>
-</div>
+</section>
 
 <!-- Reserve modal -->
 <div class="reserve-modal" id="reserveModal" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
@@ -1309,7 +1319,7 @@ function arrivalMode(lat, lng, name) {
 
   const near = CURBS.flat().filter(ch => distM([lat,lng], ch.mid) <= 300);
   const counts = {};
-  near.forEach(ch => counts[ch.type] = (counts[ch.type]||0) + 1);
+  near.forEach(ch => { counts[ch.type] = (counts[ch.type]||0) + 1; });
   const total = near.length || 1;
   const bars = Object.entries(counts).sort((x,y)=>y[1]-x[1]).map(([t,n]) => {
     const pct = Math.round(n/total*100);
@@ -2277,7 +2287,7 @@ function renderProfile() {
 function openProfile() {
   const dd = document.getElementById('pwDd');
   if (dd) dd.classList.remove('open');
-  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => { b.classList.remove('active'); });
   document.getElementById('navProfile').classList.add('active');
   renderProfile();
   document.getElementById('profileOverlay').classList.add('show');
@@ -2365,7 +2375,7 @@ let futureReports = [];
 
 function leavingPickWhen(mins, btn) {
   leavingDelayMin = mins;
-  document.querySelectorAll('#leavingStep0 .leaving-type-btn').forEach(b=>b.classList.remove('chosen'));
+  document.querySelectorAll('#leavingStep0 .leaving-type-btn').forEach(b => { b.classList.remove('chosen'); });
   btn.classList.add('chosen');
   setTimeout(()=>{
     document.getElementById('leavingStep0').style.display = 'none';
@@ -2469,7 +2479,7 @@ function startLeaving() {
 
 function leavingPickType(type, btn) {
   leavingParkType = type;
-  document.querySelectorAll('.leaving-type-btn').forEach(b=>b.classList.remove('chosen'));
+  document.querySelectorAll('.leaving-type-btn').forEach(b => { b.classList.remove('chosen'); });
   btn.classList.add('chosen');
   setTimeout(()=>{
     document.getElementById('leavingStep1').style.display = 'none';
@@ -3154,13 +3164,15 @@ init();
 </style>
 
 <!-- Rent Modal -->
-<div class="pw-overlay" id="rentOverlay" onclick="closeRent(event)" role="region" aria-label="השכרת חניה פרטית">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/rent-ui-a11y.test.js -->
+<section class="pw-overlay" id="rentOverlay" onclick="closeRent(event)" onkeydown="if(event.key==='Escape')closeRent(event)" role="region" aria-label="השכרת חניה פרטית">
   <div class="rent-box" role="dialog" aria-modal="true" aria-labelledby="rentTitle" style="background:#101d10;border:1px solid rgba(168,85,247,.45);border-radius:16px;padding:18px;max-width:350px;width:92%;direction:rtl;max-height:88vh;overflow-y:auto">
     <div id="rentBody"></div>
   </div>
-</div>
+</section>
 <!-- Auth Modal -->
-<div class="pw-overlay" id="pwAuthOverlay" onclick="pwCloseAuth(event)" role="region" aria-label="התחברות והרשמה">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/auth-legal-feedback-a11y.test.js -->
+<section class="pw-overlay" id="pwAuthOverlay" onclick="pwCloseAuth(event)" onkeydown="if(event.key==='Escape')pwCloseAuth(event)" role="region" aria-label="התחברות והרשמה">
   <div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pwAuthTitle">
     <h2 id="pwAuthTitle">התחברות ל-ParkWiz</h2>
     <div class="sub" id="pwAuthSub">הדיווחים וה-XP שלך במקום אחד</div>
@@ -3175,44 +3187,49 @@ init();
     <button type="button" class="pw-submit" id="pwAuthSubmit" onclick="pwSubmitAuth()">התחבר</button>
     <button type="button" class="pw-close" id="pwAuthCloseBtn" onclick="pwCloseAuth(event)" aria-label="סגור חלון התחברות">סגור</button>
   </div>
-</div>
+</section>
 
 <!-- Legal Modal -->
-<div class="pw-overlay" id="pwLegalOverlay" onclick="pwCloseLegal(event)" role="region" aria-label="תנאי שימוש ומדיניות">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/auth-legal-feedback-a11y.test.js -->
+<section class="pw-overlay" id="pwLegalOverlay" onclick="pwCloseLegal(event)" onkeydown="if(event.key==='Escape')pwCloseLegal(event)" role="region" aria-label="תנאי שימוש ומדיניות">
   <div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pwLegalTitle">
     <h2 id="pwLegalTitle">תנאי שימוש</h2>
+    <!-- biome-ignore lint/a11y/useSemanticElements: exact tag pinned by test/auth-legal-feedback-a11y.test.js -->
     <div class="pw-legal-body" id="pwLegalBody" role="region" aria-label="תוכן תנאי שימוש"></div>
     <button type="button" class="pw-close" id="pwLegalCloseBtn" onclick="pwCloseLegal(event)" aria-label="סגור תנאי שימוש">סגור</button>
   </div>
-</div>
+</section>
 
 <!-- Onboarding -->
 <div class="pw-overlay" id="pwObOverlay">
   <div class="pw-modal">
     <div class="pw-ob-icon" id="pwObIcon">🅿️</div>
-    <h2 id="pwObTitle"></h2>
+    <h2 id="pwObTitle">ברוכים הבאים ל-ParkWiz</h2>
     <div class="sub" id="pwObText" style="line-height:1.7"></div>
     <div class="pw-ob-dots" id="pwObDots"></div>
     <div class="pw-ob-actions">
-      <button class="pw-ob-skip" onclick="pwFinishOb()">דלג</button>
-      <button class="pw-submit" style="flex:1;width:auto" id="pwObNext" onclick="pwObNext()">הבא</button>
+      <button type="button" class="pw-ob-skip" onclick="pwFinishOb()">דלג</button>
+      <button type="button" class="pw-submit" style="flex:1;width:auto" id="pwObNext" onclick="pwObNext()">הבא</button>
     </div>
   </div>
 </div>
 
 <!-- Feedback -->
+<!-- biome-ignore lint/a11y/useButtonType: exact tag pinned by test/auth-legal-feedback-a11y.test.js -->
 <button class="pw-fb-fab" onclick="pwOpenFeedback()" aria-label="פתח חלון משוב">💬 משוב</button>
-<div class="pw-overlay" id="pwFbOverlay" onclick="pwCloseFeedback(event)" role="region" aria-label="משוב משתמשים">
+<!-- biome-ignore lint/a11y/noRedundantRoles: pinned by test/auth-legal-feedback-a11y.test.js -->
+<section class="pw-overlay" id="pwFbOverlay" onclick="pwCloseFeedback(event)" onkeydown="if(event.key==='Escape')pwCloseFeedback(event)" role="region" aria-label="משוב משתמשים">
   <div class="pw-modal" role="dialog" aria-modal="true" aria-labelledby="pwFbTitle">
     <h2 id="pwFbTitle">נשמח לשמוע ממך 💚</h2>
     <div class="sub">איך היית מדרג את ParkWiz?</div>
+    <!-- biome-ignore lint/a11y/useSemanticElements: exact tag pinned by test/auth-legal-feedback-a11y.test.js -->
     <div class="pw-fb-stars" id="pwFbStars" role="group" aria-label="דירוג בכוכבים"></div>
     <textarea class="pw-fb-text" id="pwFbText" placeholder="ספר לנו מה אהבת ומה כדאי לשפר..." aria-label="תוכן המשוב"></textarea>
     <div class="sub" style="margin-top:6px">הכפתור למטה שומר רק בדפדפן הזה. כדי שהמשוב יגיע אלינו: <a id="pwFbForm" href="https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&amp;entry.368039752=ParkWiz" target="_blank" rel="noopener">שלחו משוב בטופס</a> (טופס Google, נפתח בחלון חדש; כתבו בלי פרטים אישיים). לפיילוט או שאלה: <a href="#pwContact" onclick="pwCloseFeedback()">טופס הפנייה</a>.</div>
     <button type="button" class="pw-submit" id="pwFbSubmit" style="margin-top:10px" onclick="pwSubmitFeedback()">שמור משוב בדפדפן</button>
     <button type="button" class="pw-close" id="pwFbCloseBtn" onclick="pwCloseFeedback(event)" aria-label="ביטול — סגור חלון משוב">ביטול</button>
   </div>
-</div>
+</section>
 
 <script>
 /* ── Analytics stub ── */
