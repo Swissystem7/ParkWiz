@@ -15,6 +15,7 @@ function extractFn(name) {
 	assert.ok(start > 0, `expected ${sig} in index.html`);
 	let depth = 0;
 	let inBrace = false;
+	let end = -1;
 	for (let i = start; i < html.length; i++) {
 		const ch = html[i];
 		if (ch === "{") {
@@ -22,13 +23,17 @@ function extractFn(name) {
 			inBrace = true;
 		} else if (ch === "}") {
 			depth--;
-			if (inBrace && depth === 0) return html.slice(start, i + 1);
+			if (inBrace && depth === 0) {
+				end = i + 1;
+				break;
+			}
 		}
 	}
-	assert.fail(`could not find closing brace for ${name}`);
+	assert.ok(end > start, `could not find closing brace for ${name}`);
+	return html.slice(start, end);
 }
 
-function makeEl(id, initialClasses = []) {
+function makeEl(id, initialClasses = [], closestMatch = null) {
 	const classes = new Set(initialClasses);
 	const attrs = {};
 	return {
@@ -40,19 +45,6 @@ function makeEl(id, initialClasses = []) {
 		classList: {
 			add: (c) => classes.add(c),
 			remove: (c) => classes.delete(c),
-			toggle: (c, force) => {
-				if (force === undefined) {
-					if (classes.has(c)) {
-						classes.delete(c);
-						return false;
-					}
-					classes.add(c);
-					return true;
-				}
-				if (force) classes.add(c);
-				else classes.delete(c);
-				return !!force;
-			},
 			contains: (c) => classes.has(c),
 		},
 		setAttribute: (k, v) => {
@@ -68,7 +60,7 @@ function makeEl(id, initialClasses = []) {
 		focus: function () {
 			this.focused = true;
 		},
-		closest: () => null,
+		closest: (sel) => (sel === closestMatch ? {} : null),
 	};
 }
 
@@ -99,6 +91,7 @@ test('switchNav("map") closes open sheets/overlays, collapses sidePanel, scrolls
 		navMap: makeEl("navMap"),
 		navSearch: makeEl("navSearch", ["active"]),
 		navProfile: makeEl("navProfile"),
+		searchInput: makeEl("searchInput"),
 		atidimWelcomeHero: makeEl("atidimWelcomeHero"),
 		historySheet: makeEl("historySheet", ["open"]),
 		profileOverlay: makeEl("profileOverlay", ["show"]),
@@ -116,6 +109,7 @@ test('switchNav("map") closes open sheets/overlays, collapses sidePanel, scrolls
 
 	let invalidated = 0;
 	let autocompleteClosed = false;
+	let profileOpened = 0;
 	const sessionStore = {};
 	const ctx = vm.createContext({
 		historyOpen: true,
@@ -127,7 +121,9 @@ test('switchNav("map") closes open sheets/overlays, collapses sidePanel, scrolls
 		closeAutocomplete: () => {
 			autocompleteClosed = true;
 		},
-		openProfile: () => {},
+		openProfile: () => {
+			profileOpened++;
+		},
 		setTimeout: (fn) => fn(),
 		sessionStorage: {
 			setItem: (k, v) => {
@@ -164,6 +160,71 @@ test('switchNav("map") closes open sheets/overlays, collapses sidePanel, scrolls
 	assert.equal(els.sideSheetToggleLabel.textContent, "רחובות קרובים");
 	assert.equal(els.mapWrap.scrolledIntoView, true);
 	assert.ok(invalidated >= 1, "realMap.invalidateSize should be called");
+
+	// Also exercise search and profile tabs through switchNav.
+	vm.runInContext("switchNav('search'); switchNav('profile');", ctx);
+	assert.equal(els.searchInput.focused, true);
+	assert.equal(profileOpened, 1);
+	assert.equal(els.navProfile.classList.contains("active"), true);
+});
+
+test("openMapView tolerates missing DOM nodes, closed state, null map, and sessionStorage errors", () => {
+	const hero = makeEl("atidimWelcomeHero");
+	const ctx = vm.createContext({
+		historyOpen: false,
+		realMap: null,
+		sessionStorage: {
+			setItem: () => {
+				throw new Error("storage blocked");
+			},
+		},
+		document: {
+			getElementById: (id) => (id === "atidimWelcomeHero" ? hero : null),
+		},
+	});
+
+	vm.runInContext(`${extractFn("openMapView")}\nopenMapView();`, ctx);
+	assert.equal(hero.hidden, true);
+});
+
+test("setVehicle only re-renders street card when streetCardOverlay is currently shown", () => {
+	const overlay = makeEl("streetCardOverlay");
+	const saved = {};
+	let sideRenders = 0;
+	const cardRenders = [];
+
+	const ctx = vm.createContext({
+		selectedStreetIdx: 0,
+		localStorage: {
+			setItem: (k, v) => {
+				saved[k] = v;
+			},
+		},
+		renderSidePanel: () => {
+			sideRenders++;
+		},
+		renderStreetCard: (idx, open) => {
+			cardRenders.push({ idx, open });
+		},
+		document: {
+			getElementById: (id) => (id === "streetCardOverlay" ? overlay : null),
+		},
+	});
+
+	vm.runInContext(extractFn("setVehicle"), ctx);
+
+	// Closed street card: must NOT reopen/render it when vehicle changes.
+	vm.runInContext("setVehicle('suv');", ctx);
+	assert.equal(saved.pw_vehicle, "suv");
+	assert.equal(sideRenders, 1);
+	assert.deepEqual(cardRenders, []);
+
+	// Open street card: updates in place without re-opening.
+	overlay.classList.add("show");
+	vm.runInContext("setVehicle('van');", ctx);
+	assert.equal(saved.pw_vehicle, "van");
+	assert.equal(sideRenders, 2);
+	assert.deepEqual(cardRenders, [{ idx: 0, open: false }]);
 });
 
 test("one-tap startLeaving reports immediately for selected street and still guards when no street is selected", () => {
@@ -226,9 +287,15 @@ test("one-tap startLeaving reports immediately for selected street and still gua
 	assert.equal(ctx.STREETS_DEF[0].avail, 40);
 	assert.match(toasts[0], /בחרו קודם רחוב/);
 
-	// After selecting a street and closing the street card, selectedStreetIdx persists.
+	// Clicking an unrelated inner element does not close the street card.
 	ctx.selectedStreetIdx = 0;
-	vm.runInContext("closeStreetCard();", ctx);
+	ctx.innerTarget = makeEl("inner");
+	vm.runInContext("closeStreetCard({ target: innerTarget });", ctx);
+	assert.equal(els.streetCardOverlay.classList.contains("show"), true);
+
+	// Clicking the close button closes the street card while keeping selectedStreetIdx.
+	ctx.closeTarget = makeEl("scCloseBtn", [], "#scCloseBtn");
+	vm.runInContext("closeStreetCard({ target: closeTarget });", ctx);
 	assert.equal(els.streetCardOverlay.classList.contains("show"), false);
 	assert.equal(ctx.selectedStreetIdx, 0);
 
