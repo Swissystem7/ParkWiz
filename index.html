@@ -383,6 +383,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 .nav-park-btn{padding:8px 16px;border-radius:14px;border:none;background:var(--green);color:#0a0f0a;font-size:0.8rem;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
 </style>
 <link rel="stylesheet" href="src/ui/driver.css">
+<link rel="stylesheet" href="src/ui/home.css">
 
 <style>
 /* ParkWiz Hebrew Landing Page Overlay (#Atidim-CityZone).
@@ -645,6 +646,95 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 </script>
 <a class="skip-link" href="#searchInput">דלג לחיפוש</a>
 <a class="skip-link" href="#mainContent">דלג לתוכן הראשי</a>
+<!-- Opening screen. The full map below stays in the page and is one tap away; which of
+     the two a URL opens is decided by viewFor() in src/lib/home-view.js. Without
+     JavaScript this block stays hidden and the page is the full map. -->
+<script src="src/lib/home-view.js"></script>
+<div class="pwh" id="pwHome" role="main" hidden>
+  <section class="pwh-map" id="pwh-map" aria-label="מפת סיכויי חניה בנתניה">
+    <h1 class="pwh-sr" tabindex="-1">סיכויי חניה ברחובות נתניה, הדגמה</h1>
+    <div class="pwh-world" id="pwh-world"><img id="pwh-img" data-src="src/ui/netanya-map.webp" alt="" draggable="false"><svg id="pwh-lines" aria-hidden="true"></svg><div id="pwh-tags"></div></div>
+    <div class="pwh-mtop"><a class="pwh-logo" href="#map" dir="ltr"><i aria-hidden="true">P</i>arkWiz</a>
+      <div class="pwh-dest"><button type="button" id="pwh-destB" aria-expanded="false" aria-controls="pwh-destL"><small>לאן נוסעים?</small><b id="pwh-destT"></b></button><ul id="pwh-destL" hidden></ul></div></div>
+    <div class="pwh-zoom"><button type="button" id="pwh-zi" aria-label="להתקרב">+</button><button type="button" id="pwh-zo" aria-label="להתרחק">−</button></div>
+    <p class="pwh-osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
+    <div class="pwh-sheet" id="pwh-sheet">
+      <div class="pwh-when" id="pwh-when" role="group" aria-label="מתי מגיעים"></div>
+      <div class="pwh-cards" id="pwh-cards" role="region" tabindex="0" aria-label="רחובות לפי סיכוי חניה"></div>
+      <p class="pwh-demo">הדגמה. הסיכוי הוא הערכה לפי שעה ודיווחים, לא הבטחה.</p>
+    </div>
+  </section>
+  <section class="pwh-lot" id="pwh-lot" hidden aria-labelledby="pwh-lt">
+    <div class="pwh-lotTop"><a class="pwh-logo" href="#map" dir="ltr"><i aria-hidden="true">P</i>arkWiz</a><div class="pwh-lotHead"><h1 id="pwh-lt" tabindex="-1">חניון פארק עתידים</h1><p class="pwh-free"><b id="pwh-freeN"></b><span><small>הדגמה, לא מצלמה חיה</small><span id="pwh-freeT"></span></span></p></div></div>
+    <div class="pwh-iso"><canvas id="pwh-iso" role="img" aria-label="איור החניון"></canvas><ul id="pwh-zones" class="pwh-zones"></ul></div>
+    <div class="pwh-clock"><label for="pwh-hr" id="pwh-hrL">שעה</label><div class="pwh-curve"><svg id="pwh-curve" aria-hidden="true"></svg><input id="pwh-hr" type="range" min="0" max="23" step="1"></div><div class="pwh-ticks" dir="ltr"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div><p class="pwh-margin" id="pwh-margin"></p></div>
+    <div class="pwh-pitch"><h2>חניון משלכם? המצלמות כבר שם.</h2><ul><li><b>מצלמה קיימת</b>בלי חיישנים באספלט ובלי חומרה חדשה.</li><li><b>בלי לוחיות</b>רק תפוס או פנוי. לא נשמרים וידאו או פנים.</li><li><b>30 יום חינם</b>פיילוט על מצלמה אחת, מול ספירה ידנית.</li></ul><a class="pwh-cta" href="./offer.html">לפרטי הפיילוט</a><a class="pwh-cta" href="./demo/atidim.html">לדמו המפעיל המלא</a><p>הנתונים כאן הם הדגמה לפי יום טיפוסי בחניון, לא מצלמה חיה.</p></div>
+  </section>
+  <section class="pwh-more" id="pwh-more" hidden aria-labelledby="pwh-mt">
+    <div class="pwh-moreTop"><a class="pwh-logo" href="#map" dir="ltr"><i aria-hidden="true">P</i>arkWiz</a><h1 id="pwh-mt" tabindex="-1">כל מה שיש ב-ParkWiz</h1></div>
+    <div class="pwh-dir">
+      <div><h2>לנהגים</h2><ul>
+        <li><button type="button" data-act="map"><b>המפה המלאה</b><small>סינון לפי סוג חניה, סימוני המדרכה והאזור סביב היעד</small></button></li>
+        <li><button type="button" data-act="search"><b>חיפוש רחוב</b></button></li>
+        <li><button type="button" data-act="heat"><b>שכבת חום</b><small>איפה קל ואיפה קשה, במבט אחד</small></button></li>
+        <li><button type="button" data-act="lots"><b>מגרשי חניה עירוניים</b><small>מיקום בלבד, בלי תפוסה</small></button></li>
+        <li><button type="button" data-act="vacation"><b>תכנון חניה מראש</b><small>לפי יעד ושעה</small></button></li>
+        <li><button type="button" data-act="history"><b>היסטוריית חניות</b></button></li>
+        <li><button type="button" data-act="profile"><b>החשבון שלי</b></button></li>
+        <li><button type="button" data-act="driver"><b>דמו הנהגים: להציג או להסתיר</b><small>הרשמה, נקודות, Premium והשכרת חניה. הכול הדגמה</small></button></li>
+        <li><a href="./marketplace.html"><b>חניה פרטית ליד היעד</b><small>הדגמה, בלי תשלום אמיתי</small></a></li>
+      </ul></div>
+      <div><h2>לחניונים</h2><ul>
+        <li><a href="./demo/atidim.html"><b>דמו מפעיל, פארק עתידים</b></a></li>
+        <li><a href="./demo/atidim-board.html"><b>לוח מפעיל יומי</b></a></li>
+        <li><a href="./demo/atidim-live-lot.html"><b>מסך חניון חי, בניין 6</b></a></li>
+        <li><a href="./live-assign.html"><b>שיוך חניה חי</b></a></li>
+        <li><a href="./demo/live-lot.html"><b>חניון משותף לכמה משתמשים</b></a></li>
+        <li><a href="./demo/camera.html"><b>זיהוי תפוסה ממצלמה</b><small>רץ בדפדפן</small></a></li>
+        <li><a href="./demo/commute.html"><b>המסלול של עובד בפארק</b></a></li>
+        <li><a href="./demo/meeting-ops.html"><b>גבולות, התראות והפעלה</b></a></li>
+        <li><a href="./demo/meeting-qa.html"><b>שאלות ותשובות</b></a></li>
+        <li><a href="./demo/data-flow.html"><b>איך המידע זורם ומה לא נשמר</b></a></li>
+        <li><a href="./demo/fault-lab.html"><b>מעבדת תקלות</b></a></li>
+        <li><a href="./demo/free-for-whom.html"><b>פנוי, אבל למי?</b></a></li>
+        <li><a href="./demo/results-calculator.html"><b>מחשבון תוצאות ניסוי</b></a></li>
+        <li><a href="./demo/role-tour.html"><b>סיור לפי תפקיד</b></a></li>
+        <li><a href="./demo/trial-card.html"><b>כרטיס ניסוי להדפסה</b></a></li>
+        <li><button type="button" data-act="hero"><b>דף הפתיחה לעתידים ו-CityZone</b></button></li>
+      </ul></div>
+      <div><h2>לעירייה ולפיילוט</h2><ul>
+        <li><a href="./offer.html"><b>הצעת הפיילוט</b></a></li>
+        <li><a href="./pilot.html"><b>ניסוי קטן לחניון אחד</b></a></li>
+        <li><a href="./pilot-atidim.html"><b>פיילוט פארק עתידים</b></a></li>
+        <li><a href="./pilot-brief.html"><b>תקציר לעירייה</b></a></li>
+        <li><a href="./pilot-kit.html"><b>ערכת מדידת תפוסה</b></a></li>
+        <li><a href="./pilot-calibrate.html"><b>כיול ב-3 דקות</b></a></li>
+        <li><a href="./pilot-log.html"><b>יומן 30 יום</b></a></li>
+        <li><a href="./pilot-eval.html"><b>דיוק הדמו</b></a></li>
+        <li><a href="./pilot-compare.html"><b>השוואת דיוק</b></a></li>
+        <li><a href="./pilot-method.html"><b>איך מודדים</b></a></li>
+        <li><a href="./pilot-report.html"><b>דוח פיילוט</b></a></li>
+        <li><a href="./pilot-summary.html"><b>סיכום לקריאה בלבד</b></a></li>
+        <li><a href="./pilot-dashboard.html"><b>לוח הפיילוט</b></a></li>
+        <li><a href="./pilot-privacy.html"><b>פרטיות ובקשת גישה</b></a></li>
+        <li><button type="button" data-act="contact"><b>יצירת קשר</b></button></li>
+        <li><button type="button" data-act="feedback"><b>משוב על הדמו</b></button></li>
+        <li><button type="button" data-act="terms"><b>תנאי שימוש</b></button></li>
+        <li><button type="button" data-act="privacy"><b>מדיניות פרטיות</b></button></li>
+      </ul></div>
+    </div>
+  </section>
+  <nav class="pwh-tabs" id="pwh-tabs" aria-label="מסכי הפתיחה"><a href="#map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v14L9 18l6 2.5 6-2.5V4l-6 2.5zM9 4v14M15 6.5v14"/></svg>רחובות</a><button type="button" id="pwh-leave"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5v-4l2-5.5q.5-1.5 2-1.5h8q1.5 0 2 1.5l2 5.5v4zM4 12.5h16M7 16.5v2.5M17 16.5v2.5"/></svg>אני עוזב</button><a href="#lot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M9.5 17V7.5h4a3 3 0 0 1 0 6h-4"/></svg>חניון</a><a href="#more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>עוד</a></nav>
+</div>
+<script>
+/* Pick the first view before paint, so neither screen flashes under the other. */
+(() => {
+  document.documentElement.classList.add('pwh-app');
+  if (window.ParkWizHome.viewFor(location.search, location.hash) === 'classic') return;
+  document.body.classList.add('pwh-home');
+  document.getElementById('pwHome').hidden = false;
+})();
+</script>
 <div id="pwSurfaceNav" data-active="map" style="position:relative;z-index:9999"></div>
 
 <section class="atidim-hero" id="atidimWelcomeHero" aria-label="מבוא למערכת ParkWiz — פיילוט פארק עתידים ועיריית תל אביב">
@@ -852,7 +942,8 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 </section>
 
 <div class="topbar">
-  <div style="display:flex;flex-direction:column;align-items:flex-start">
+  <a class="pwh-back" href="#map">למפה הראשית</a>
+  <div class="topbar-brand" style="display:flex;flex-direction:column;align-items:flex-start">
     <div class="logo"><span class="logo-mark" aria-hidden="true">P</span> ParkWiz</div>
     <div class="logo-sub">העוזר החכם לחניה ברחוב</div>
     <div class="logo-sub" style="color:var(--green);opacity:.8">הסתברויות אמיתיות, לא הבטחות</div>
@@ -3467,6 +3558,64 @@ function bookingWindowRemaining(nowMs, releaseAtMs) {
       });
     }
   })();
+</script>
+<script src="src/lib/home-data.js"></script>
+<script>
+/* The opening screen runs on this page's own model, reports and panels. */
+(() => {
+  const el = (id) => document.getElementById(id);
+  const hideHero = () => { el('atidimWelcomeHero').hidden = true; };
+  const flash = (id) => { el(id).scrollIntoView({ block: 'center' }); el(id).focus(); };
+  // The street map mounts about a second after load; wait for it, but not for ever.
+  const whenMapReady = (fn, tries = 20) => {
+    if (realMap) fn();
+    else if (tries) setTimeout(whenMapReady, 200, fn, tries - 1);
+  };
+  const ACTIONS = {
+    map() {},
+    street(i) { if (STREETS_DEF[i]) selectStreet(i); },
+    search() { switchNav('search'); },
+    heat() { if (!heatmapActive) toggleHeatmap(); },
+    lots() { whenMapReady(() => { if (!tlvOn) toggleTlvLayer(); }); },
+    vacation() { if (!el('sidePanel').classList.contains('expanded')) toggleSideSheet(); flash('vacDest'); },
+    history() { if (!historyOpen) toggleHistory(); },
+    profile() { switchNav('profile'); },
+    driver() {
+      el('pwConsumerToggle').click();
+      showToast(document.body.classList.contains('consumer-demo-on') ? 'דמו הנהגים מוצג' : 'דמו הנהגים מוסתר');
+    },
+    hero() { el('btnOpenHero').click(); },
+    contact() { pwGoContact(); },
+    feedback() { pwOpenFeedback(); },
+    terms() { pwOpenLegal('terms'); },
+    privacy() { pwOpenLegal('privacy'); },
+  };
+  // The contact block sits in the strip above the map, so bring the strip back for it.
+  const goContact = pwGoContact;
+  pwGoContact = function() { document.body.classList.remove('pwh-full'); goContact(); };
+  // A ?site= link is about that car park: do not lay the general introduction over it.
+  if (!el('sitePreset').hidden) hideHero();
+  window.ParkWizHome.mount({
+    streets: STREETS_DEF,
+    chance: (i, minutes) => getCurrentHourAvailabilityPct(i, minutes),
+    offset: () => selectedArrivalOffsetMin,
+    setOffset: (minutes) => setArrivalOffset(minutes),
+    toast: showToast,
+    // The same one-tap report as the bottom bar, sign-up gate of the driver demo included.
+    report(i) {
+      const before = PW_COMMUNITY_REPORTS.length;
+      selectedStreetIdx = i;
+      startLeaving();
+      return PW_COMMUNITY_REPORTS.length > before;
+    },
+    openClassic() {
+      hideHero();
+      document.body.classList.add('pwh-full');
+      if (realMap) realMap.invalidateSize();
+    },
+    act(name, street) { if (ACTIONS[name]) ACTIONS[name](street); },
+  });
+})();
 </script>
 </body>
 </html>

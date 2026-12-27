@@ -1,5 +1,5 @@
 /* ParkWiz field shell. Cache-first for same-origin GET. Off-origin requests are ignored. */
-const CACHE = 'parkwiz-field-v39';
+const CACHE = 'parkwiz-field-v40';
 const ASSETS = [
   './',
   './index.html',
@@ -84,6 +84,20 @@ const ASSETS = [
   './src/ui/tokens.css',
   './src/ui/driver.css',
   './src/lib/theme.js',
+  // The opening screen: basemap, street lines, and the fonts every themed page uses.
+  './src/ui/home.css',
+  './src/ui/netanya-map.webp',
+  './src/lib/home-data.js',
+  './src/lib/home-view.js',
+  './src/ui/fonts/plex-hebrew-400.woff2',
+  './src/ui/fonts/plex-latin-400.woff2',
+  './src/ui/fonts/plex-hebrew-500.woff2',
+  './src/ui/fonts/plex-latin-500.woff2',
+  './src/ui/fonts/plex-hebrew-600.woff2',
+  './src/ui/fonts/plex-latin-600.woff2',
+  './src/ui/fonts/plex-hebrew-700.woff2',
+  './src/ui/fonts/plex-latin-700.woff2',
+  './src/ui/fonts/rubik-latin.woff2',
   // Error gate (#344). No-op unless deploy replaces the DSN placeholder.
   './src/lib/sentry.js',
   './demo/atidim.html',

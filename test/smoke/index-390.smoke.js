@@ -1,4 +1,4 @@
-// Headless smoke test of the main page (index.html) on a 390px phone viewport.
+// Headless smoke test of the full driver map (index.html) on a 390px phone viewport.
 // Runs fully offline: the repo is served from a local static server, Leaflet is
 // served from node_modules instead of unpkg, map tiles get a blank PNG and any
 // other outside request is aborted and reported. Fails on console errors,
@@ -98,7 +98,8 @@ async function openPage(browser, base, { leaflet = true } = {}) {
 		external.push(url.href);
 		return route.abort("internetdisconnected");
 	});
-	await page.goto(`${base}/index.html`, { waitUntil: "load" });
+	// `/` opens the new home screen (home.smoke.js); any other anchor opens this page.
+	await page.goto(`${base}/index.html#mainContent`, { waitUntil: "load" });
 	// Let the deferred boot work (geojson fetch, map layers, timers) settle.
 	await page.waitForTimeout(1500);
 	return { context, page, errors, external };
