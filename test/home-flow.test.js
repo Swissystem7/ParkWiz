@@ -33,7 +33,7 @@ test('a card shows one chance everywhere: number, kerb drawing and map tag', (t)
   const kinds = { blue: 'כחול-לבן, בתשלום', free: 'חינם', timed: 'מוגבל בזמן' };
   for (const [r, c] of env.cards().entries()) {
     const street = env.win.STREETS_DEF[c.street];
-    assert.equal(c.name, street.name.replace('"', '״'));
+    assert.equal(c.name, street.name.replace(/"/g, '״'));
     assert.equal(c.pct, street.avail);
     assert.equal(c.meta[0], kinds[street.type]);
     assert.match(c.meta[1], /^[1-9]\d* דק׳ הליכה ליעד$/);
@@ -62,7 +62,7 @@ for (const [name, size] of [['phone', { width: 390, height: 844 }], ['desktop', 
       assert.equal(pin.textContent, d.name);
       const best = env.selected();
       assert.equal(env.cards()[0].on, true, 'the best street is in front');
-      assert.equal(best.meta[1], `${home.walkMinutes(env.win.ParkWizHomeData.streets.find((s) => s.name.replace('"', '״') === best.name).pts, d.at, env.win.ParkWizHomeData.metersPerUnit)} דק׳ הליכה ליעד`);
+      assert.equal(best.meta[1], `${home.walkMinutes(env.win.ParkWizHomeData.streets.find((s) => s.name.replace(/"/g, '״') === best.name).pts, d.at, env.win.ParkWizHomeData.metersPerUnit)} דק׳ הליכה ליעד`);
       for (const mark of [pin, tag(env)]) {
         const [x, y] = env.onScreen(mark);
         assert.ok(x > 0 && x < right && y > 0 && y < bottom, `${d.name}: ${mark.textContent} is at ${x},${y}`);
