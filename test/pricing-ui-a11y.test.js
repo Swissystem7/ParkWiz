@@ -18,7 +18,7 @@ test('park-pricing-box has dialog role, aria-modal, and aria-labelledby', () => 
 
 test('pricing modal includes accessible close button and accessible Free button', () => {
   assert.match(html, /<button type="button" class="pricing-close" id="pricingCloseBtn" onclick="closeParkPricing\(event\)" aria-label="סגור חלון תוכניות"/);
-  assert.match(html, /<button type="button" class="btn btn-ghost" id="pricingFreeBtn"[^>]*onclick="closeParkPricing\(event\)">המשך עם Free<\/button>/);
+  assert.match(html, /<button type="button" class="btn btn-ghost" id="pricingFreeBtn"[^>]*onclick="closeParkPricing\(event\)">המשך בחינם<\/button>/);
 });
 
 test('premiumLockOverlay has region role and accessible label', () => {

@@ -369,10 +369,14 @@ test('the full map opens from a street and hands back the same street', (t) => {
   env.click(env.$('tags').children[3]);
   const street = env.selected();
   let fitted = 0;
-  env.win.realMap = { invalidateSize() { fitted++; } };
+  const looked = [];
+  env.win.segLayers[street.street] = { getBounds: () => street.name };
+  env.win.realMap = { invalidateSize() { fitted++; }, fitBounds(where) { looked.push(where); } };
   env.click(street.el.querySelector('button'));
+  env.click(env.button('street', 'הרחוב במפה המלאה'));
   assert.equal(env.view(), 'classic');
-  assert.deepEqual(env.asked, [`selectStreet ${street.street}`]);
+  assert.deepEqual(env.asked, [`selectStreet ${street.street}`, 'closeStreetCard']);
+  assert.deepEqual(looked, [street.name], 'the map moves to that street');
   assert.equal(fitted, 1, 'the uncovered map measures itself again');
   assert.equal(env.doc.body.classList.contains('pwh-home'), false);
   assert.equal(env.doc.body.classList.contains('pwh-full'), true);
@@ -384,7 +388,7 @@ test('the full map opens from a street and hands back the same street', (t) => {
   assert.deepEqual(env.win.scrolledTo, [0, 0]);
   assert.equal(env.doc.activeElement.textContent, 'סיכויי חניה ברחובות נתניה, הדגמה');
   env.go('classic');
-  assert.equal(env.asked.length, 1, 'the street is opened once, not on every visit');
+  assert.equal(env.asked.length, 2, 'the street is opened once, not on every visit');
 });
 
 test('the tabs move between the screens and tell a screen reader which one is open', (t) => {

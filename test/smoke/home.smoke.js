@@ -1,5 +1,5 @@
 // Headless smoke test of the opening screen (`/`): pick a destination, change the time,
-// report «אני עוזב», open the car park and the index, cross to the full map and back.
+// report «אני עוזב», open one street and read an hour, open the car park and the index, cross to the full map and back.
 // Runs offline like index-390.smoke.js. Not part of `npm test`: `npm run test:smoke`.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -32,7 +32,7 @@ test.after(async () => {
 for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]]) {
   test(`opening screen at ${width}px`, async (t) => {
     if (!browser) { t.skip('playwright not installed in environment'); return; }
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block' });
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, locale: 'he-IL', timezoneId: 'Asia/Jerusalem', serviceWorkers: 'block', reducedMotion: 'reduce' });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -56,6 +56,36 @@ for (const [width, height] of [[390, 844], [768, 1024], [1280, 800]]) {
         parseInt(c.querySelector('.pwh-pct').textContent, 10) === getCurrentHourAvailabilityPct(Number(c.querySelector('[data-street]').dataset.street)))));
       assert.match(await page.getAttribute('.pwh-st.pwh-on a', 'href'), /^https:\/\/waze\.com\/ul\?ll=/);
       await fits('map');
+
+      // one street up close: drag along the day, book (demo), Escape twice, Back
+      const panel = page.locator('#pwh-street');
+      const focused = () => page.evaluate(() => document.activeElement.id || document.activeElement.textContent);
+      const details = page.locator('.pwh-st.pwh-on [data-street]');
+      await details.click();
+      await panel.waitFor();
+      assert.match(page.url(), /#street-[a-z-]+$/);
+      assert.equal(await focused(), 'pwh-stN');
+      assert.equal(await page.textContent('#pwh-stP'), String(await page.evaluate(() => getCurrentHourAvailabilityPct(selectedStreetIdx, 0))));
+      assert.equal(await page.textContent('#pwh-stRep'), 'דיווח אחד על מקום שהתפנה, לפני פחות מדקה');
+      const day = await page.locator('#pwh-stC').boundingBox();
+      await page.mouse.move(day.x + 30, day.y + 60);
+      await page.mouse.down();
+      await page.mouse.move(day.x + day.width / 2, day.y + 60, { steps: 4 });
+      await page.mouse.up();
+      assert.match(await page.textContent('#pwh-stT'), /^(היום|מחר) ב-\d\d:00$/);
+      await fits('street');
+      await panel.locator('[data-do="reserve"]').click();
+      await page.locator('#reserveModal.show').waitFor();
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('#reserveModal').isVisible(), false);
+      assert.match(await focused(), /הזמנת מקום/);
+      await page.keyboard.press('Escape');
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await focused(), 'פרטים ושעות');
+      await details.click();
+      await panel.waitFor();
+      await page.goBack();
+      await panel.waitFor({ state: 'hidden' });
       await page.click('.pwh-tabs a[href="#lot"]');
       await page.locator('#pwh-iso').waitFor();
       const noon = await page.textContent('#pwh-freeN');

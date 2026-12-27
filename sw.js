@@ -1,5 +1,5 @@
 /* ParkWiz field shell. Cache-first for same-origin GET. Off-origin requests are ignored. */
-const CACHE = 'parkwiz-field-v40';
+const CACHE = 'parkwiz-field-v41';
 const ASSETS = [
   './',
   './index.html',
@@ -88,6 +88,7 @@ const ASSETS = [
   './src/ui/home.css',
   './src/ui/netanya-map.webp',
   './src/lib/home-data.js',
+  './src/lib/home-street.js',
   './src/lib/home-view.js',
   './src/ui/fonts/plex-hebrew-400.woff2',
   './src/ui/fonts/plex-latin-400.woff2',
