@@ -22,7 +22,7 @@ const APP = between('const STREET_BASELINE_AVAILABILITY', '// Canned demo messag
 const APP_CHANCE = between('function getCurrentHourAvailabilityPct', 'function chanceLevel') + between('function pushCommunityLeaving', '// Same buyer-view rule')
   + 'startLeaving = () => pushCommunityLeaving(selectedStreetIdx, 1, Date.now());';
 const REST = ['atidimWelcomeHero', 'sidePanel', 'vacDest', 'pwConsumerToggle', 'btnOpenHero', 'reserveConfirmBtn'].map((id) => `<div id="${id}"></div>`).join('')
-  + '<div id="reserveModal" class="reserve-modal"></div>'
+  + '<div id="reserveModal" class="reserve-modal"></div><div id="pwFbOverlay" class="pw-overlay"></div>'
   + '<section id="sitePreset" hidden></section><a class="pwh-back" href="#map">למפה הראשית</a>';
 
 const VOID = new Set(['br', 'img', 'input']);
@@ -139,7 +139,7 @@ function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser 
     closeReserve() { doc.getElementById('reserveModal').classList.remove('show'); },
     answerFound(answer) { asked.push(`answerFound ${win.foundStreetIdx} ${answer}`); },
     shareWhatsApp() { asked.push(`shareWhatsApp ${win.selectedStreetIdx}`); },
-    ...Object.fromEntries(['selectStreet', 'closeStreetCard', 'startNavigation', 'switchNav', 'toggleHeatmap', 'toggleTlvLayer', 'toggleSideSheet', 'toggleHistory', 'pwGoContact', 'pwOpenFeedback', 'pwOpenLegal'].map((name) => [name, note(name)])),
+    ...Object.fromEntries(['selectStreet', 'closeStreetCard', 'startNavigation', 'switchNav', 'toggleHeatmap', 'toggleTlvLayer', 'toggleSideSheet', 'toggleHistory', 'pwGoContact', 'pwOpenFeedback', 'pwOpenLegal', 'pwWelcome'].map((name) => [name, note(name)])),
   });
   win.scrollTo = (x, y) => { win.scrolledTo = [x, y]; };
   const $ = (id) => doc.getElementById('pwh-' + id);
