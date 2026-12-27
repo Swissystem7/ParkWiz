@@ -487,9 +487,11 @@
       }
     }
     function route() {
+      const from = view, had = street.at;
       show(viewFor(root.location.search, root.location.hash));
       const i = streetLib.streetOf(root.location.hash, streets);
       setStreet(i === -1 ? null : i);
+      if (view !== 'classic' && (from === 'classic' || (had !== null && street.at === null))) app.closeAll();
     }
     // [data-street] opens that street's panel, [data-act] something the full map owns.
     host.addEventListener('click', (e) => {

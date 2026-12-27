@@ -1,5 +1,5 @@
-/* ParkWiz field shell. Cache-first for same-origin GET. Off-origin requests are ignored. */
-const CACHE = 'parkwiz-field-v41';
+/* ParkWiz field shell: the network first, the saved copy without it. Off-origin requests are ignored. */
+const CACHE = 'parkwiz-field-v42';
 const ASSETS = [
   './',
   './index.html',
@@ -127,20 +127,45 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const SLOW_MS = 4000;
+const STEADY = /\.(?:png|jpe?g|webp|svg|ico|woff2?|mp3|ogg|wav)$/i;
+// Pages that were opened from the saved copy. Their files come from there too.
+const savedPages = new Set();
+
+function save(request, res) {
+  const copy = res.clone();
+  return caches.open(CACHE).then((cache) => cache.put(request, copy));
+}
+
+// Pages, code and data: the network first, so the first visit after a release shows the release
+// (the saved copy used to win, and a returning visitor met the old site once more).
+// No network, a server error or a page that takes over SLOW_MS: the saved copy, and that page
+// stays with saved files, so one visit never mixes two versions.
+// Pictures, fonts and sounds: the saved copy first, refreshed behind it.
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(event.request).then((hit) => {
-      const fetched = fetch(event.request).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => hit);
-      return hit || fetched;
-    })
+  const page = request.mode === 'navigate';
+  const saved = () => caches.match(request, page ? { ignoreSearch: true } : undefined);
+  const network = fetch(request);
+  // Runs to the end after a saved answer too, so the next visit has the new file.
+  event.waitUntil(network.then((res) => (res.status === 200 && res.type === 'basic' ? save(request, res) : null)).catch(() => null));
+  if (STEADY.test(url.pathname) || savedPages.has(event.clientId)) {
+    event.respondWith(saved().then((hit) => hit || network));
+    return;
+  }
+  let answered = false;
+  const fallBack = () => saved().then((hit) => {
+    if (hit && page && !answered) savedPages.add(event.resultingClientId);
+    return hit;
+  });
+  const fresh = network.then(
+    (res) => (res.status >= 500 ? fallBack().then((hit) => hit || res) : res),
+    (error) => fallBack().then((hit) => { if (hit) return hit; throw error; }),
   );
+  if (!page) { event.respondWith(fresh); return; }
+  const slow = new Promise((resolve) => { setTimeout(resolve, SLOW_MS); }).then(fallBack).then((hit) => hit || fresh);
+  event.respondWith(Promise.race([fresh, slow]).then((res) => { answered = true; return res; }));
 });

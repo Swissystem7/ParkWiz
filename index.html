@@ -3499,10 +3499,14 @@ function pwFinishOb() {
   localStorage.setItem('parkwiz_onboarded', '1');
   document.getElementById('pwObOverlay').classList.remove('show');
 }
-if (document.body.classList.contains('consumer-demo-on') && !localStorage.getItem('parkwiz_onboarded')) {
-  pwRenderOb();
-  document.getElementById('pwObOverlay').classList.add('show');
+function pwWelcome() {
+  if (document.body.classList.contains('consumer-demo-on') && !localStorage.getItem('parkwiz_onboarded')) {
+    pwRenderOb();
+    document.getElementById('pwObOverlay').classList.add('show');
+  }
 }
+// The three steps explain the full map, so they wait until it is the one on the screen.
+if (!document.body.classList.contains('pwh-home')) pwWelcome();
 
 /* ── Contact: scroll to the one real channel (src/lib/contact.js) ── */
 function pwGoContact() {
@@ -3600,7 +3604,7 @@ function bookingWindowRemaining(nowMs, releaseAtMs) {
     else if (tries) setTimeout(whenMapReady, 200, fn, tries - 1);
   };
   const ACTIONS = {
-    map() {},
+    map() { pwWelcome(); },
     // The street itself, marked and in the middle: its details were on the panel we came from.
     street(i) {
       selectStreet(i);
@@ -3660,6 +3664,11 @@ function bookingWindowRemaining(nowMs, releaseAtMs) {
       if (realMap) realMap.invalidateSize();
     },
     act(name, street) { if (ACTIONS[name]) ACTIONS[name](street); },
+    // Back on a phone is how people close a window. Whatever was open belongs to the page they left.
+    closeAll() {
+      document.querySelectorAll('.pw-overlay.show,.reserve-modal.show').forEach((w) => { w.classList.remove('show'); });
+      switchNav('map');
+    },
     // What the street panel does without leaving it
     street: {
       reserve(i) {

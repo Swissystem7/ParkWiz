@@ -341,7 +341,7 @@ test('«עוד»: every button opens its own tool of the full map', (t) => {
     assert.equal(env.view(), 'classic', text);
     return env.asked.join();
   };
-  assert.equal(press('המפה המלאה'), '');
+  assert.equal(press('המפה המלאה'), 'pwWelcome', 'the three opening steps explain this map');
   assert.equal(press('חיפוש רחוב'), 'switchNav search');
   assert.equal(press('שכבת חום'), 'toggleHeatmap');
   assert.equal(press('היסטוריית חניות'), 'toggleHistory');
@@ -388,7 +388,41 @@ test('the full map opens from a street and hands back the same street', (t) => {
   assert.deepEqual(env.win.scrolledTo, [0, 0]);
   assert.equal(env.doc.activeElement.textContent, 'סיכויי חניה ברחובות נתניה, הדגמה');
   env.go('classic');
-  assert.equal(env.asked.length, 2, 'the street is opened once, not on every visit');
+  assert.equal(env.asked.filter((a) => a.startsWith('selectStreet')).length, 1, 'the street is opened once, not on every visit');
+});
+
+test('going back leaves no window of the full map open over the opening screen', (t) => {
+  const env = openHome(t, { url: '#more' });
+  const feedback = env.doc.getElementById('pwFbOverlay');
+  env.click(env.button('more', 'משוב על הדמו'));
+  feedback.classList.add('show');
+  env.asked.length = 0;
+  env.win.history.back();
+  env.settle();
+  assert.equal(env.view(), 'more');
+  assert.equal(feedback.classList.contains('show'), false);
+  assert.deepEqual(env.asked, ['switchNav map'], 'the account, the history and the street list close too');
+});
+
+test('going back from a street closes the booking demo that was open over it', (t) => {
+  const env = openHome(t);
+  env.click(env.selected().el.querySelector('button'));
+  env.click(env.button('street', 'הזמנת מקום מראש'));
+  const booking = env.doc.getElementById('reserveModal');
+  assert.equal(booking.classList.contains('show'), true);
+  env.win.history.back();
+  env.settle();
+  assert.equal(env.view(), 'map');
+  assert.equal(booking.classList.contains('show'), false);
+});
+
+test('a sign-up window that «אני עוזב» opened from another tab stays open', (t) => {
+  const env = openHome(t, { url: '#lot' });
+  const signUp = env.doc.getElementById('pwFbOverlay');
+  env.win.startLeaving = () => { signUp.classList.add('show'); };
+  env.click(env.$('leave'));
+  assert.equal(env.view(), 'map');
+  assert.equal(signUp.classList.contains('show'), true);
 });
 
 test('the tabs move between the screens and tell a screen reader which one is open', (t) => {
