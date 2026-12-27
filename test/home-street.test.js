@@ -320,6 +320,6 @@ test('drivers meet no model names, constants or file names on the street card an
   const card = html.slice(html.indexOf('function renderStreetCard'), html.indexOf('function selectStreet('));
   assert.doesNotMatch(card, /modelVersion|COMMUNITY_REPORT|GeoJSON|GIS/);
   assert.match(card, /הדגמה, לא מדידה ברחוב/);
-  const shown = html.replace(/\/\/ .*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, '');
+  const shown = html.split('\n').map((line) => line.split('// ')[0]).join('\n'); // code comments may keep them
   for (const word of ['pw-availability', 'COMMUNITY_REPORT ', 'marketplace.html\')', 'Tranzila', 'דטרמיניסטי', 'בריפו', 'AS-IS']) assert.ok(!shown.includes(word), word);
 });
