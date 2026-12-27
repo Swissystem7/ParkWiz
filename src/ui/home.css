@@ -83,6 +83,32 @@
 .pwh .pwh-dir h2{font-size:21px;font-weight:700;padding:26px 0 8px;border-bottom:4px solid var(--ink)}
 .pwh .pwh-dir li>*{display:grid;align-content:center;width:100%;min-height:60px;padding:9px 0;text-align:start;text-decoration:none;border-bottom:1px solid var(--line);font-size:17px;font-weight:600;line-height:1.3}
 .pwh .pwh-dir li>*:hover b{color:var(--blue)}.pwh .pwh-dir b{font-weight:600}.pwh .pwh-dir small{font-size:15px;font-weight:400;color:var(--mute)}
+/* one street up close: a sheet over the map on a phone, a column beside the list on a desktop */
+.pwh .pwh-dim{position:fixed;inset:0;z-index:35;background:rgba(20,23,28,.55)}
+.pwh .pwh-street{position:fixed;inset:calc(76px + var(--off,0px)) 0 0;max-width:640px;margin-inline:auto;z-index:40;display:flex;flex-direction:column;background:var(--road);color:#fff;border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -10px 34px rgba(8,30,70,.4);transition:transform .32s cubic-bezier(.2,.85,.3,1)}
+@starting-style{.pwh .pwh-street{transform:translateY(60%)}}
+.pwh .pwh-stTop{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 8px 6px}.pwh .pwh-stTop p{font-size:14px;font-weight:700;color:var(--ink);background:var(--yel);border-radius:6px;padding:2px 9px}
+.pwh .pwh-stTop button{width:48px;height:44px;display:grid;place-items:center}.pwh .pwh-stTop svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
+.pwh .pwh-street .pwh-sign{margin:0 8px;padding:13px 17px 12px 15px}.pwh .pwh-street h2{font-size:28px;line-height:1.08}.pwh .pwh-street h2:focus{outline:none}.pwh .pwh-street .pwh-sign small{font-size:15px;margin-top:3px}
+.pwh .pwh-stNow{text-align:center}.pwh .pwh-stNow b{display:block;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap}.pwh .pwh-street .pwh-pct{display:inline-block;font-size:56px;margin-top:2px;min-width:112px}.pwh .pwh-street .pwh-pct i{font-size:27px}
+.pwh .pwh-stBody{flex:1;overflow:hidden auto;overscroll-behavior:contain;background:#fff;color:var(--ink);margin-top:8px}
+.pwh .pwh-street h3{font-size:18px;font-weight:700;line-height:1.25;margin:0}
+/* the street itself: ten spots, and under them the day as a road that the car drives along */
+.pwh .pwh-road{background:var(--road);color:#fff;padding-bottom:16px}.pwh .pwh-road>p,.pwh .pwh-road>h3{padding:0 18px}
+.pwh .pwh-street .pwh-kerb{height:84px;padding:20px 12px 8px;overflow:hidden}.pwh .pwh-street .pwh-kerb::before{height:11px}.pwh .pwh-street .pwh-kerb i{height:54px}
+.pwh .pwh-street .pwh-kerb svg{height:46px;transition:transform .5s cubic-bezier(.3,.7,.3,1);position:relative;z-index:1}.pwh .pwh-street .pwh-kerb i.pwh-f svg{transform:translateY(66px)}
+.pwh .pwh-street .pwh-kerb i::after{content:"";position:absolute;inset:4px 4px;border-radius:4px;background:var(--yel);opacity:0;transition:opacity .3s}.pwh .pwh-street .pwh-kerb i.pwh-f::after{opacity:1}
+.pwh .pwh-road #pwh-stW{font-size:17px;font-weight:600;padding-top:6px}.pwh .pwh-road h3{padding-top:22px}.pwh .pwh-road #pwh-stB{font-weight:600;font-size:17px;padding-top:12px}
+.pwh .pwh-day{margin:6px 18px 0;height:136px}.pwh .pwh-day svg{height:112px;font-family:var(--f);touch-action:pan-y;cursor:pointer}
+.pwh .pwh-hours{position:relative;height:36px;margin:2px 18px 0;font:600 14px/1.2 var(--n);color:#c9ced6}.pwh .pwh-hours span{position:absolute;top:0;transform:translateX(-50%);text-align:center}.pwh .pwh-hours span:first-child{color:#fff;font-family:var(--f)}.pwh .pwh-hours small{display:block;font:600 13px/1.2 var(--f)}
+.pwh .pwh-facts{padding:6px 18px 0}.pwh .pwh-facts li{display:grid;grid-template-columns:48px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}.pwh .pwh-facts p{font-size:16px;line-height:1.4;color:var(--mute);margin-top:2px}
+.pwh .pwh-pic{width:48px;height:48px;border-radius:9px;background:var(--blue);box-shadow:inset 0 0 0 2px var(--blue),inset 0 0 0 4px #fff;display:grid;place-items:center}.pwh .pwh-pic svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pwh .pwh-pic:is(.pwh-k-blue,.pwh-k-free,.pwh-k-timed){box-shadow:none;background:linear-gradient(var(--road),var(--road)) 0 100%/100% 27px no-repeat,repeating-linear-gradient(90deg,var(--k1) 0 12px,var(--k2) 12px 24px);border:1px solid var(--road)}
+.pwh .pwh-why{padding:18px 18px 16px;border-bottom:1px solid var(--line)}.pwh .pwh-why dl{margin:8px 0 0}.pwh .pwh-why dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:16px}.pwh .pwh-why dd{margin:0;font:700 16px/1.4 var(--n);direction:ltr}.pwh .pwh-why>p{color:var(--mute);font-size:15px;margin-top:5px}
+.pwh .pwh-found{padding:18px}.pwh .pwh-found>div{display:grid;grid-template-columns:1fr 1.2fr .7fr;gap:8px;margin-top:10px}.pwh .pwh-found button{min-height:48px;border-radius:11px;font-weight:600;box-shadow:inset 0 0 0 2px var(--line)}
+.pwh .pwh-dir.pwh-stMore{display:block;padding:0 18px;border-top:4px solid var(--ink)}
+.pwh .pwh-stNote{padding:16px 18px 22px;font-size:15px;color:var(--mute)}
+.pwh .pwh-stGo{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;padding:10px 10px max(10px,env(safe-area-inset-bottom));background:var(--road)}.pwh .pwh-stGo>*{display:grid;place-items:center;min-height:54px;border-radius:14px;font-weight:700;font-size:18px;text-decoration:none}.pwh .pwh-stGo a{background:#fff;color:var(--ink)}.pwh .pwh-stGo button{background:var(--yel);color:var(--ink)}
 @media(min-width:900px){
  .pwh{--tab:0px}
  .pwh .pwh-tabs{inset:calc(22px + var(--off,0px)) auto auto 26px;height:auto;width:auto;grid-template-columns:repeat(4,auto);border-radius:18px;padding:7px;gap:5px;box-shadow:0 8px 24px rgba(8,30,70,.35)}
@@ -95,15 +121,18 @@
  .pwh .pwh-lot{padding:0}.pwh .pwh-lotTop{padding:22px 40px 30px}.pwh .pwh-lotTop .pwh-logo{font-size:28px}.pwh .pwh-lot h1{font-size:30px}.pwh .pwh-free span{font-size:26px}
  .pwh .pwh-moreTop{padding:104px 40px 34px}.pwh .pwh-moreTop .pwh-logo{display:none}.pwh .pwh-moreTop h1{font-size:44px;max-width:1144px;margin:0 auto}
  .pwh .pwh-dir{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;padding:0 40px 60px}
+ .pwh .pwh-dim{display:none}.pwh .pwh-street{inset:var(--off,0px) 0 0 auto;width:430px;margin:0;border-radius:0;box-shadow:0 0 34px rgba(8,30,70,.45);padding-top:12px}
  .pwh .pwh-clock{padding-bottom:44px;max-width:900px}.pwh .pwh-pitch{padding:56px 40px}.pwh .pwh-pitch ul{grid-template-columns:repeat(3,1fr);gap:36px}.pwh .pwh-cta{display:inline-flex;padding:0 40px}.pwh .pwh-cta+.pwh-cta{margin:24px 12px 0}
 }
+@media(min-width:900px){@starting-style{.pwh .pwh-street{transform:none}}}
+@media(min-width:1180px){.pwh.pwh-open .pwh-tabs button{display:none}.pwh .pwh-street{right:430px;width:420px;border-inline-start:1px solid #4a4f59}}
 /* short phones: the drawing goes first, the map and the numbers stay */
-@media(max-width:899px) and (max-height:680px){.pwh .pwh-kerb{height:9px;padding:0;overflow:hidden}.pwh .pwh-kerb i{display:none}.pwh .pwh-map{min-height:480px}}
-@media(prefers-reduced-motion:reduce){.pwh *{animation:none!important;transition:none!important}}
+@media(max-width:899px) and (max-height:680px){.pwh .pwh-cards .pwh-kerb{height:9px;padding:0;overflow:hidden}.pwh .pwh-cards .pwh-kerb i{display:none}.pwh .pwh-map{min-height:480px}}
+@media(prefers-reduced-motion:reduce){.pwh *,.pwh *::after{animation:none!important;transition:none!important}}
 
 /* ── page shell while the opening screen is up ── */
 body.pwh-home{display:block;height:auto;overflow:visible;background:#22252b}
-body.pwh-home>:not(.pwh):not(.pw-overlay):not(.toast):not(#pw-offline-banner):not(script):not(style){display:none!important}
+body.pwh-home>:not(.pwh):not(.pw-overlay):not(.reserve-modal):not(.toast):not(#pw-offline-banner):not(script):not(style){display:none!important}
 body.pwh-home #pw-offline-banner.show{display:grid;place-items:center;height:48px;padding:0 12px;line-height:1.2;overflow:hidden}
 body.pwh-home #pw-offline-banner.show~.pwh{--off:48px}
 body.pwh-home .toast{left:14px;right:14px;bottom:88px;max-width:460px;margin-inline:auto;transform:translateY(20px);background:#ffc90a;color:#14171c;border-radius:14px;padding:14px 20px;font:700 16px/1.35 "IBM Plex Sans Hebrew",Arial,sans-serif;white-space:normal;text-align:center;box-shadow:inset 0 0 0 3px #14171c,0 10px 30px rgba(0,0,0,.4)}

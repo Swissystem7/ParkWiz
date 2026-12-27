@@ -1,7 +1,8 @@
 // The opening screen on a document made for tests: no browser, no dependency.
-// The markup, the app's street list and both inline scripts are read from index.html and
-// the libraries run as page scripts, so a test drives what a driver gets. Only the app
-// behind the screen (model, report, panels) is a stand-in that writes down what it was asked.
+// The markup, the app's street list, its model and both inline scripts are read from
+// index.html and the libraries run as page scripts, so a test drives what a driver gets.
+// The app behind the screen (chance, report, panels) is a stand-in that writes down what it
+// was asked; with `model: true` the chance and the reports are the app's own too.
 // The same flow in a real browser is test/smoke/home.smoke.js.
 'use strict';
 const assert = require('node:assert/strict');
@@ -16,7 +17,12 @@ const SCREEN = between('<div class="pwh" id="pwHome"', '<script>\n/* Pick the fi
 const FIRST_VIEW = between('/* Pick the first view', '</script>');
 const WIRING = between('/* The opening screen runs on', '</script>');
 const STREETS = /const STREETS_DEF = (\[[\s\S]*?\n\]);/.exec(html)[1];
-const REST = ['atidimWelcomeHero', 'sidePanel', 'vacDest', 'pwConsumerToggle', 'btnOpenHero'].map((id) => `<div id="${id}"></div>`).join('')
+const APP = between('const STREET_BASELINE_AVAILABILITY', '// Canned demo messages only') + between('const COMMUNITY_PCT_PER_UNIT', 'let activeFilters')
+  + between('// What the demo says about paying', 'function parkingTariffLabel');
+const APP_CHANCE = between('function getCurrentHourAvailabilityPct', 'function chanceLevel') + between('function pushCommunityLeaving', '// Same buyer-view rule')
+  + 'startLeaving = () => pushCommunityLeaving(selectedStreetIdx, 1, Date.now());';
+const REST = ['atidimWelcomeHero', 'sidePanel', 'vacDest', 'pwConsumerToggle', 'btnOpenHero', 'reserveConfirmBtn'].map((id) => `<div id="${id}"></div>`).join('')
+  + '<div id="reserveModal" class="reserve-modal"></div>'
   + '<section id="sitePreset" hidden></section><a class="pwh-back" href="#map">למפה הראשית</a>';
 
 const VOID = new Set(['br', 'img', 'input']);
@@ -100,9 +106,10 @@ const SHEET = 290, TABS = 72, SIDE = 430, CARD = 343, STEP = CARD + 10, ROW = 26
 /**
  * Opens index.html's first screen. `width` 900 and up is the desktop layout.
  * `change(win)` edits the page's own data before the screen starts.
+ * `now` is a time in UTC; the app counts in Israel time. The default is Sunday, 11:00.
  */
-function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser = false, change = () => {} } = {}) {
-  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: Date.UTC(2026, 11, 27, 9) });
+function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser = false, model = false, now = Date.UTC(2026, 11, 27, 9), change = () => {} } = {}) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now });
   const doc = new El('document');
   doc.documentElement = new El('html', doc);
   doc.body = new El('body', doc);
@@ -111,18 +118,28 @@ function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser 
   const asked = [], next = [], shapes = [];
   const [search, hash] = [url.split('#')[0], url.includes('#') ? '#' + url.split('#')[1] : ''];
   const win = new El('window');
-  let at = hash;
-  const location = { search, get hash() { return at; }, set hash(v) { const to = '#' + v.replace('#', ''); if (to !== at) { at = to; next.push(() => win.fire('hashchange')); } } };
+  const visited = [hash], moved = () => next.push(() => win.fire('hashchange'));
+  const location = {
+    search,
+    get hash() { return visited.at(-1); },
+    set hash(v) { const to = '#' + v.replace('#', ''); if (to !== visited.at(-1)) { visited.push(to); moved(); } },
+    replace(to) { visited[visited.length - 1] = to; moved(); },
+  };
+  const history = { back() { visited.pop(); moved(); } };
   const note = (name) => (...args) => { asked.push([name, ...args].join(' ')); };
   Object.assign(win, {
-    window: win, document: doc, location, innerWidth: width, innerHeight: height, devicePixelRatio: dpr, Date, setTimeout, setInterval, clearTimeout,
+    window: win, document: doc, location, history, innerWidth: width, innerHeight: height, devicePixelRatio: dpr, Date, setTimeout, setInterval, clearTimeout,
     // the app under the screen, as index.html names it
-    selectedArrivalOffsetMin: 0, selectedStreetIdx: null, PW_COMMUNITY_REPORTS: [], realMap: null, heatmapActive: false, tlvOn: false, historyOpen: false,
+    selectedArrivalOffsetMin: 0, selectedStreetIdx: null, PW_COMMUNITY_REPORTS: [], realMap: null, heatmapActive: false, tlvOn: false, historyOpen: false, segLayers: [], foundStreetIdx: null,
     getCurrentHourAvailabilityPct: (i, minutes) => Math.max(0, Math.min(100, win.STREETS_DEF[i].avail - (minutes * (i % 4)) / 10 + 9 * win.PW_COMMUNITY_REPORTS.filter((r) => r === i).length)),
     setArrivalOffset(minutes) { win.selectedArrivalOffsetMin = minutes; },
     startLeaving() { win.PW_COMMUNITY_REPORTS.push(win.selectedStreetIdx); },
     showToast(text) { win.toast = text; },
-    ...Object.fromEntries(['selectStreet', 'switchNav', 'toggleHeatmap', 'toggleTlvLayer', 'toggleSideSheet', 'toggleHistory', 'pwGoContact', 'pwOpenFeedback', 'pwOpenLegal'].map((name) => [name, note(name)])),
+    openReserve(i) { asked.push(`openReserve ${i}`); doc.getElementById('reserveModal').classList.add('show'); },
+    closeReserve() { doc.getElementById('reserveModal').classList.remove('show'); },
+    answerFound(answer) { asked.push(`answerFound ${win.foundStreetIdx} ${answer}`); },
+    shareWhatsApp() { asked.push(`shareWhatsApp ${win.selectedStreetIdx}`); },
+    ...Object.fromEntries(['selectStreet', 'closeStreetCard', 'startNavigation', 'switchNav', 'toggleHeatmap', 'toggleTlvLayer', 'toggleSideSheet', 'toggleHistory', 'pwGoContact', 'pwOpenFeedback', 'pwOpenLegal'].map((name) => [name, note(name)])),
   });
   win.scrollTo = (x, y) => { win.scrolledTo = [x, y]; };
   const $ = (id) => doc.getElementById('pwh-' + id);
@@ -149,15 +166,21 @@ function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser 
   const firstPaint = $('map').box[2] > 0;
   run('src/lib/atidim-lot.js');
   run('src/lib/home-data.js');
+  run('src/lib/home-street.js');
+  run('src/lib/availability.js');
+  run('src/lib/probability.js');
+  run('availability-model.js');
   vm.runInContext(`STREETS_DEF = ${STREETS}`, win);
+  if (model) vm.runInContext(APP_CHANCE, win);
   change(win);
+  vm.runInContext(APP, win);
   vm.runInContext(WIRING, win);
 
   const settle = () => { while (next.length) next.shift()(); };
-  const env = { win, doc, $, asked, shapes, firstPaint, settle, host: doc.getElementById('pwHome') };
+  const env = { win, doc, $, asked, shapes, visited, firstPaint, settle, host: doc.getElementById('pwHome') };
   // Only what is on the screen can be pressed, and a link to #x goes there.
   env.click = (el) => {
-    assert.ok(el.path().every((up) => !up.hidden), 'pressed something that is not on the screen');
+    assert.ok(el.path().every((up) => !up.hidden && !up.inert), 'pressed something that is not on the screen');
     el.fire('click');
     const link = el.closest('a');
     if (link && link.hash.startsWith('#')) location.hash = link.hash;

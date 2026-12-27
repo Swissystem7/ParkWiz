@@ -3,6 +3,7 @@
 // parking type and the «אני עוזב» report all come from the app in index.html through the
 // adapter passed to mount(), and the car park comes from atidim-lot.js. So this layer
 // and the full map underneath it can never tell two different stories.
+// One street up close (`#street-herzl`) is home-street.js, opened and closed from here.
 // Loaded at the top of <body>: viewFor() picks the first view before anything paints.
 (function (root, factory) {
   const api = factory(root);
@@ -22,6 +23,7 @@
   function viewFor(search, hash) {
     const id = String(hash || '').replace(/^#/, '');
     if (HOME_VIEWS.includes(id)) return id;
+    if (/^street-/.test(id)) return 'map'; // the map with that street's panel open
     if (id || /[?&]site=[^&]/.test(String(search || ''))) return 'classic';
     return 'map';
   }
@@ -81,6 +83,10 @@
       .map((s) => ({ ...s, type: streets[s.idx].type }));
   }
 
+  // Which of the ten drawn spots are free. A higher chance only adds to the same spots.
+  const openSpots = (i, pct) =>
+    Array.from({ length: 10 }, (_, k) => k).sort((a, b) => ((a * 7 + i * 3) % 10) - ((b * 7 + i * 3) % 10)).slice(0, Math.round(pct / 10));
+
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const gershayim = (s) => s.replace(/"/g, '״');
 
@@ -88,13 +94,16 @@
   function mount(app) {
     const doc = root.document;
     const host = doc && doc.getElementById('pwHome');
-    const data = root.ParkWizHomeData, lotModel = root.ParkWizAtidimLot;
-    if (!host || !data || !app) return null;
+    const data = root.ParkWizHomeData, lotModel = root.ParkWizAtidimLot, streetLib = root.ParkWizHomeStreet;
+    if (!host || !data || !streetLib || !app) return null;
     const $ = (id) => doc.getElementById('pwh-' + id);
     const streets = joinStreets(data, app.streets);
     let offset = 0, dest = 0, selected = 0, order = [], view = null, hour = 11, quietUntil = 0, scrollTimer = 0;
     const cam = { x: 1500, y: 1900, z: 0.6 };
     const wide = () => root.innerWidth >= 900;
+    // On a desktop the street panel stands beside the list; on a small one it covers the list.
+    const beside = () => root.innerWidth >= 1180;
+    const sideW = () => (!wide() ? 0 : street.at !== null && beside() ? 850 : 430);
     const chance = (i) => app.chance(streets[i].idx, offset);
     const at = () => data.destinations[dest].at;
     const walk = (i) => walkMinutes(streets[i].pts, at(), data.metersPerUnit);
@@ -102,7 +111,7 @@
     /* camera */
     const sheetH = () => $('sheet').offsetHeight || 290;
     function place(animate) {
-      const w = $('world'), v = $('map').getBoundingClientRect(), z = cam.z, side = wide() ? 430 : 0;
+      const w = $('world'), v = $('map').getBoundingClientRect(), z = cam.z, side = sideW();
       if (!v.width) return;
       w.classList.toggle('pwh-go', !!animate);
       const cx = (v.width - side) / 2, cy = side ? v.height / 2 : (v.height - sheetH() + 80) / 2;
@@ -120,7 +129,7 @@
       cam.x = (d[0] + n[0]) / 2;
       cam.y = (d[1] + n[1]) / 2;
       // Both the destination and the street's label have to fit in the uncovered part.
-      const side = big ? 430 : 0, roomX = v.width - side, roomY = big ? v.height : v.height - sheetH() - 80;
+      const side = sideW(), roomX = v.width - side, roomY = big ? v.height : v.height - sheetH() - 80;
       cam.z = Math.max(roomX / data.w, (roomY + 80) / data.h, Math.min(big ? 0.5 : 0.42,
         (roomX - 170) / (Math.abs(d[0] - n[0]) || 1), (roomY - 130) / (Math.abs(d[1] - n[1]) || 1)));
       place(true);
@@ -147,30 +156,33 @@
 
     /* street cards */
     const car = (c) => `<svg viewBox="0 0 24 40" aria-hidden="true"><rect x="2" y="1" width="20" height="38" rx="7" fill="${c}"/><path d="M4.500 13q7.500-5 15 0l-1.500 5h-12z" fill="#20242b"/><path d="M6 30h12l1.300 4q-7.300 3-14.600 0z" fill="#20242b"/><rect x="6" y="19" width="12" height="10" rx="2" fill="#fff" opacity=".22"/></svg>`;
+    const spots = (i, free = []) => Array.from({ length: 10 }, (_, k) => (free.includes(k) ? '<i class="pwh-f"></i>' : `<i>${car(CAR_COLORS[(k * 3 + i) % 10])}</i>`)).join('');
     function kerb(i, p) {
-      const n = 10, free = Math.round(p / 10);
-      const open = Array.from({ length: n }, (_, k) => k).sort((a, b) => ((a * 7 + i * 3) % n) - ((b * 7 + i * 3) % n)).slice(0, free);
-      return `<div class="pwh-kerb pwh-k-${streets[i].type}" role="img" aria-label="איור: ${free} מתוך 10 מקומות מסומנים כפנויים">${Array.from({ length: n }, (_, k) => (open.includes(k) ? '<i class="pwh-f"></i>' : `<i>${car(CAR_COLORS[(k * 3 + i) % 10])}</i>`)).join('')}</div>`;
+      const free = openSpots(i, p);
+      return `<div class="pwh-kerb pwh-k-${streets[i].type}" role="img" aria-label="איור: ${free.length} מתוך 10 מקומות מסומנים כפנויים">${spots(i, free)}</div>`;
     }
     function drawCards() {
       $('cards').innerHTML = order.map((i, r) => {
         const s = streets[i], p = chance(i);
         return `<article class="pwh-st${r === selected ? ' pwh-on' : ''}" data-r="${r}"><div class="pwh-sign"><div><h2>${esc(gershayim(s.name))}</h2><small dir="ltr" lang="en">${esc(s.en)}</small></div><span class="pwh-pct">${p}<i>%</i></span></div>`
           + `<div class="pwh-meta"><span>${TYPE_HE[s.type] || ''}</span><span>${walk(i)} דק׳ הליכה ליעד</span></div>${kerb(i, p)}`
-          + `<div class="pwh-go2"><a href="${wazeUrl(data, s.pts, at())}" target="_blank" rel="noopener">לנסוע לשם</a><button type="button" data-street="${s.idx}">פרטים ושעות</button></div></article>`;
+          + `<div class="pwh-go2"><a href="${wazeUrl(data, s.pts, at())}" target="_blank" rel="noopener">לנסוע לשם</a><button type="button" data-street="${s.idx}" aria-haspopup="dialog">פרטים ושעות</button></div></article>`;
       }).join('');
     }
     function rerank() {
       order = rankStreets(streets.map((_, i) => ({ chance: chance(i), walk: walk(i) })));
     }
     function refresh(keep) {
-      const cur = order[selected];
+      const cur = order[selected], open = street.at !== null;
       rerank();
-      selected = keep ? Math.max(0, order.indexOf(cur)) : 0;
+      selected = keep || open ? Math.max(0, order.indexOf(cur)) : 0;
       drawCards();
       drawLines();
-      if (keep) showCard(false);
-      else { $('cards').scrollLeft = 0; $('cards').scrollTop = 0; lookAtSelected(); }
+      if (!keep) street.toChosenTime();
+      street.draw();
+      if (keep || open) showCard(false);
+      if (!keep && open) lookAtSelected();
+      else if (!keep) { $('cards').scrollLeft = 0; $('cards').scrollTop = 0; lookAtSelected(); }
     }
     function showCard(smooth) {
       const c = $('cards').children[selected], box = $('cards');
@@ -187,7 +199,57 @@
       drawLines();
       lookAtSelected();
       if (scroll) showCard(true);
+      if (street.at !== null && street.at !== order[r]) toStreet(order[r]);
     }
+
+    /* one street up close */
+    const street = streetLib.create({
+      $, app, data, streets, walk, gershayim, spots, openSpots,
+      dest: () => data.destinations[dest],
+      offset: () => offset,
+      when: (minutes) => WHEN.find(([m]) => m === minutes)[1],
+      waze: (i) => wazeUrl(data, streets[i].pts, at()),
+      minutesTo: (pts, p) => walkMinutes(pts, p, data.metersPerUnit),
+    });
+    let opened = false; // the panel has an entry of its own in the history
+    function toStreet(i) {
+      const hash = '#' + streetLib.slug(streets[i].en);
+      if (street.at !== null) { root.location.replace(hash); return; } // from street to street, Back still closes
+      opened = true;
+      root.location.hash = hash;
+    }
+    function closeStreet() {
+      if (opened) root.history.back();
+      else root.location.replace('#map');
+    }
+    // What the panel covers must not take the focus.
+    function fence() {
+      const open = street.at !== null;
+      $('map').inert = $('tabs').inert = open && !wide();
+      $('sheet').inert = $('top').inert = open && !beside();
+      $('dim').hidden = !open;
+      host.classList.toggle('pwh-open', open);
+      if (open && !wide()) $('street').setAttribute('aria-modal', 'true');
+      else $('street').removeAttribute('aria-modal');
+    }
+    function setStreet(i) {
+      if (i === street.at) return;
+      street.set(i);
+      fence();
+      if (i === null) opened = false;
+      if (view !== 'map') return;
+      if (i !== null) {
+        selected = order.indexOf(i);
+        [...$('cards').children].forEach((c, r) => c.classList.toggle('pwh-on', r === selected));
+        drawLines();
+        showCard(false);
+      }
+      lookAtSelected();
+      if (i !== null) $('stN').focus({ preventScroll: true });
+      else $('cards').children[selected].querySelector('button').focus({ preventScroll: true });
+    }
+    $('stX').addEventListener('click', closeStreet);
+    $('dim').addEventListener('click', closeStreet);
 
     /* controls */
     $('when').innerHTML = WHEN.map(([m, t]) => `<button type="button" data-min="${m}" aria-pressed="false">${t}</button>`).join('');
@@ -216,8 +278,10 @@
       refresh();
       $('destB').focus();
     });
-    host.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !$('destL').hidden) { menu(false); $('destB').focus(); }
+    doc.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!$('destL').hidden) { menu(false); $('destB').focus(); }
+      else if (street.at !== null && !doc.querySelector('.pw-overlay.show,.reserve-modal.show')) closeStreet();
     });
     $('cards').addEventListener('click', (e) => {
       const card = e.target.closest('.pwh-st');
@@ -268,9 +332,11 @@
     }, { passive: false });
 
     /* «אני עוזב»: the app's own report, for the street in front of you */
-    $('leave').addEventListener('click', () => {
+    function leave() {
       if (view !== 'map') { root.location.hash = 'map'; show('map'); }
       if (offset) { offset = 0; app.setOffset(0); paintWhen(); refresh(true); } // a report is about right now
+      street.toChosenTime();
+      street.draw();
       const i = order[selected], before = chance(i);
       if (!app.report(streets[i].idx)) return; // the driver demo asked for its account first
       const after = chance(i);
@@ -278,7 +344,9 @@
       app.toast(after > before
         ? `תודה! הסיכוי ב${gershayim(streets[i].name)} עלה מ-${before}% ל-${after}%. הדיווח נרשם בדפדפן הזה בלבד (דמו).`
         : 'תודה! הדיווח נרשם בדפדפן הזה בלבד (דמו).');
-    });
+    }
+    $('leave').addEventListener('click', leave);
+    $('stLeave').addEventListener('click', leave);
 
     /* car park, drawn isometric from the lot's own capacity and hourly curve */
     const PLAN = { A: { c: 20, r: 4 }, B: { c: 18, r: 5 }, C: { c: 25, r: 2 } };
@@ -418,13 +486,18 @@
         if (h1) h1.focus({ preventScroll: true });
       }
     }
-    const route = () => show(viewFor(root.location.search, root.location.hash));
-    // Buttons that open something the full map owns: [data-act], or a street's card.
+    function route() {
+      show(viewFor(root.location.search, root.location.hash));
+      const i = streetLib.streetOf(root.location.hash, streets);
+      setStreet(i === -1 ? null : i);
+    }
+    // [data-street] opens that street's panel, [data-act] something the full map owns.
     host.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act],[data-street]');
       if (!b) return;
       menu(false);
-      pending = b.dataset.street ? { name: 'street', street: Number(b.dataset.street) } : { name: b.dataset.act };
+      if (b.dataset.street) { toStreet(streets.findIndex((s) => s.idx === Number(b.dataset.street))); return; }
+      pending = { name: b.dataset.act, street: street.at === null ? null : streets[street.at].idx };
       root.location.hash = 'classic';
     });
     $('world').style.width = data.w + 'px';
@@ -434,16 +507,19 @@
     rerank();
     route();
     root.addEventListener('hashchange', route);
-    root.addEventListener('resize', () => { if (view === 'lot') drawLot(); else if (view === 'map') lookAtSelected(); });
+    root.addEventListener('resize', () => { if (view === 'lot') drawLot(); else if (view === 'map') { fence(); lookAtSelected(); street.draw(); } });
     // The model follows the clock and reports fade, so an open map keeps up.
     let shown = '';
     setInterval(() => {
       const now = streets.map((_, i) => chance(i)).join();
-      if (view === 'map' && !doc.hidden && now !== shown) refresh(true);
+      if (view === 'map' && !doc.hidden) {
+        if (now !== shown) refresh(true);
+        else street.draw(); // the hours move on and reports get older
+      }
       shown = now;
     }, 60000);
     return { show, refresh };
   }
 
-  return { HOME_VIEWS, viewFor, nearestOnLine, midpoint, walkMinutes, toLatLng, wazeUrl, rankStreets, joinStreets, mount };
+  return { HOME_VIEWS, viewFor, nearestOnLine, midpoint, walkMinutes, toLatLng, wazeUrl, rankStreets, joinStreets, openSpots, mount };
 });

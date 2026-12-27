@@ -69,7 +69,7 @@ test("tlvBtn includes visible text in aria-label (WCAG 2.5.3)", () => {
 test("consumer demo buttons include visible text in aria-label", () => {
 	assert.match(
 		html,
-		/<button class="btn btn-ghost" data-consumer-demo[^>]*aria-label="DEMO[^"]*">DEMO<\/button>/,
+		/<button class="btn btn-ghost" data-consumer-demo[^>]*aria-label="אירוע לדוגמה[^"]*">אירוע לדוגמה<\/button>/,
 	);
 	assert.match(
 		html,
