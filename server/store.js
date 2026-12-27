@@ -12,7 +12,10 @@
 // Privacy as in src/lib/spot-freed.js: events are {lot, spotId, at, kind}, and
 // a viewer only learns whether a spot is claimed by *them* or by someone else.
 'use strict';
-const crypto = require('node:crypto');
+// Also a plain <script> (window.ParkWizStore): demo/live-lot.html runs this same
+// store inside the browser when no server answers. Hence the wrapper.
+((root) => {
+const crypto = root.crypto && root.crypto.randomUUID ? root.crypto : require('node:crypto');
 
 const ROLES = ['driver', 'manager'];
 const EVENT_LIMIT = 200;
@@ -215,4 +218,7 @@ function createStore(options) {
   };
 }
 
-module.exports = { createStore, StoreError, ROLES, CLAIM_TTL_MS, EVENT_LIMIT };
+const api = { createStore, StoreError, ROLES, CLAIM_TTL_MS, EVENT_LIMIT };
+if (typeof module === 'object' && module.exports) module.exports = api;
+else root.ParkWizStore = api;
+})(globalThis);

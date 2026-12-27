@@ -76,6 +76,10 @@ const ASSETS = [
   './src/lib/spot-freed.js',
   // <script src>'d by demo/live-lot.html for the KPI row, filter and bay tiles.
   './src/lib/live-lot-view.js',
+  // The same page without a server: the shared store runs in the browser.
+  './src/lib/live-lot-local.js',
+  './server/store.js',
+  './server/app.js',
   // Design system (#339): every themed page links these from <head>.
   './src/ui/tokens.css',
   './src/ui/driver.css',

@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="../src/ui/tokens.css">
 <script src="../src/lib/theme.js"></script>
 <script src="../src/lib/live-lot-view.js"></script>
+<script src="../server/store.js"></script>
+<script src="../server/app.js"></script>
+<script src="../src/lib/live-lot-local.js"></script>
 <style>
   :root {
     --bg: var(--pw-bg);
@@ -333,7 +336,7 @@
         ParkWiz
         <span class="brand-badge">Multi-User</span>
       </a>
-      <span class="live-pill"><span class="pulse-dot"></span> שרת חי</span>
+      <span class="live-pill"><span class="pulse-dot"></span> <span id="mode">הדגמה בדפדפן</span></span>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
       <a href="../index.html" style="color:var(--brand);font-size:13px;text-decoration:none">← חזרה לדף הראשי</a>
@@ -341,7 +344,7 @@
     </div>
   </header>
 
-  <p class="banner">חניון משותף: כמה משתמשים רואים את אותו חניון דרך השרת (<code>node server/node.js</code>). כל לשונית היא משתמש נפרד. התפוסה מדווחת ע״י מנהל החניון — לא ממצלמה חיה. אין סיסמאות: זו הדגמת סשן, לא חשבון מאובטח.</p>
+  <p class="banner"><span id="modeNote">חניון משותף, הדגמה בלי שרת: כל לשונית בדפדפן הזה היא משתמש נפרד, והכול נשמר רק במכשיר הזה. היכנסו כאן כמנהל חניון, פתחו לשונית שנייה כנהג, ותראו מקום שמתפנה מופיע אצלו.</span> התפוסה מדווחת ע״י מנהל החניון, לא ממצלמה חיה. אין סיסמאות: זו הדגמת סשן, לא חשבון מאובטח.</p>
 
   <section id="login" class="card">
     <h2>כניסה למערכת</h2>
@@ -351,9 +354,9 @@
         <option value="driver">נהג</option>
         <option value="manager">מנהל חניון</option>
       </select>
-      <button id="go" type="button" class="primary">כניסה</button>
+      <button id="go" type="button" class="primary" disabled>כניסה</button>
     </div>
-    <p class="muted" id="health">בודק שרת…</p>
+    <p class="muted" id="health" role="status">בודק חיבור…</p>
   </section>
 
   <section id="main" class="card" hidden>
@@ -427,8 +430,11 @@
     lotName: byId('lotName'), go: byId('go'), logout: byId('logout'), createLot: byId('createLot'),
   };
 
+  // The shared server when one answers, otherwise the same code in this browser.
+  let send = (path, init) => fetch(path, init);
+
   async function api(method, path, body) {
-    const response = await fetch(path, {
+    const response = await send(path, {
       method,
       headers: Object.assign({ 'content-type': 'application/json' }, session ? { authorization: `Bearer ${session.token}` } : {}),
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -557,7 +563,7 @@
       session = await api('POST', '/api/session', { name: els.name.value, role: els.role.value });
       sessionStorage.setItem('parkwiz-session', JSON.stringify(session));
       await enter();
-    } catch (err) { els.health.textContent = `הכניסה נכשלה: ${err.message}`; }
+    } catch (err) { els.health.textContent = err.code === 'BAD_NAME' ? 'כתבו שם כדי להיכנס' : `הכניסה נכשלה: ${err.message}`; }
   };
   els.logout.onclick = logout;
   els.lots.onchange = () => loadLots(els.lots.value);
@@ -568,13 +574,20 @@
     await loadLots(lot.id);
   });
 
-  if (location.hostname === 'swissystem7.github.io' || location.protocol === 'file:') {
-    els.health.textContent = 'הדגמת ממשק בדפדפן (סטטי) · להפעלת שרת חי: node server/node.js';
-  } else {
-    fetch('/health').then((r) => r.json()).then((h) => { els.health.textContent = `השרת פעיל · ${h.users} משתמשים · ${h.lots} החניונים`; })
-      .catch(() => { els.health.textContent = 'השרת לא זמין — הפעילו node server/node.js'; });
+  async function connect() {
+    try {
+      const h = await (await fetch('/health')).json();
+      byId('mode').textContent = 'שרת חי';
+      byId('modeNote').textContent = 'חניון משותף: כמה משתמשים רואים את אותו חניון דרך השרת, וכל לשונית היא משתמש נפרד.';
+      els.health.textContent = `השרת פעיל · ${h.users} משתמשים · ${h.lots} חניונים`;
+    } catch (_) {
+      send = window.ParkWizLiveLotLocal.createLocalBackend();
+      els.health.textContent = 'כתבו שם, בחרו תפקיד ולחצו «כניסה».';
+    }
+    els.go.disabled = false;
+    if (session) await enter().catch(logout);
   }
-  if (session) enter().catch(logout);
+  connect();
   setInterval(poll, 2000);
 })();
 </script>
