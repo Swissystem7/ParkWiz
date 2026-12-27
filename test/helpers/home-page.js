@@ -63,9 +63,9 @@ class El {
   }
   all() { return this.children.flatMap((c) => [c, ...c.all()]); }
   path() { return this.parent ? [this, ...this.parent.path()] : [this]; }
-  matches(selector) { // a comma list of tag, #id, .class and [attr]
-    return selector.split(',').some((one) => [...one.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)\]|^(\w+)/g)].every(([, id, cls, attr, tag]) =>
-      (id && id === this.id) || (cls && this.classList.contains(cls)) || (attr && attr in this.attrs) || (tag && tag === this.tagName)));
+  matches(selector) { // a comma list of tag, .class and [attr]
+    return selector.split(',').some((one) => [...one.matchAll(/\.([\w-]+)|\[([\w-]+)\]|^(\w+)/g)].every(([, cls, attr, tag]) =>
+      (cls && this.classList.contains(cls)) || (attr && attr in this.attrs) || (tag && tag === this.tagName)));
   }
   closest(selector) { return this.path().find((el) => el.matches(selector)) ?? null; }
   querySelectorAll(selector) { return this.all().filter((el) => el.matches(selector)); }
