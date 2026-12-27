@@ -56,6 +56,9 @@ test('geometry helpers', () => {
   assert.deepEqual(home.nearestOnLine([[0, 0], [10, 0]], [4, 3]), [3, [4, 0]]);
   assert.deepEqual(home.nearestOnLine([[0, 0], [10, 0]], [20, 0]), [10, [10, 0]]);
   assert.deepEqual(home.midpoint([[0, 0], [10, 0], [10, 10]]), [10, 0]);
+  assert.deepEqual(home.nearestOnLine([[5, 5], [5, 5]], [5, 9]), [4, [5, 5]], 'a doubled point is still a place');
+  assert.deepEqual(home.midpoint([[5, 5], [5, 5]]), [5, 5]);
+  assert.deepEqual(home.midpoint([[7, 8]]), [7, 8]);
   assert.equal(home.walkMinutes([[0, 0], [10, 0]], [0, 0], 1), 1, 'never "0 minutes"');
   assert.equal(home.walkMinutes([[0, 0], [10, 0]], [0, 624], 1), 10);
   assert.deepEqual(home.rankStreets([{ chance: 80, walk: 20 }, { chance: 60, walk: 2 }, { chance: 60, walk: 2 }]), [1, 2, 0]);

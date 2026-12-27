@@ -270,7 +270,7 @@
     /* «אני עוזב»: the app's own report, for the street in front of you */
     $('leave').addEventListener('click', () => {
       if (view !== 'map') { root.location.hash = 'map'; show('map'); }
-      if (offset) { offset = 0; app.setOffset(0); paintWhen(); } // a report is about right now
+      if (offset) { offset = 0; app.setOffset(0); paintWhen(); refresh(true); } // a report is about right now
       const i = order[selected], before = chance(i);
       if (!app.report(streets[i].idx)) return; // the driver demo asked for its account first
       const after = chance(i);
@@ -367,7 +367,7 @@
             quad([P(x2, a2 + 0.14, 0.74), P(X2, a2 + 0.14, 0.74), P(X2, b2 - 0.12, 0.74), P(x2, b2 - 0.12, 0.74)], shade(q, 0.97));
           }
         }
-        const [, name, where] = /^(.*?)\s*\((.*)\)$/.exec(z.name) || [null, z.name, ''];
+        const [name, where] = z.name.slice(0, -1).split(' ('); // 'אזור A (קרקע)'
         labels.push({ at: P(0, 0), name, where: where.replace('מפלס -1', 'מפלס \u200e-1\u200f'), free: z.capacity - occupied });
       });
       cv.setAttribute('aria-label', `איור הדגמה. בשעה ${pt.label}: ${pt.available} מקומות פנויים מתוך ${total}`);
@@ -376,7 +376,7 @@
       $('freeT').innerHTML = `מקומות פנויים<br>מתוך ${total}`;
       $('hrL').textContent = `יום טיפוסי, שעה ${pt.label}`;
       const m = lotModel.computeArrivalMargin(hour);
-      $('margin').textContent = `מגיעים ב-${pt.label}? כדאי לתכנן בין ${m.from} ל-${m.to}. ${m.textHe.split(' · ')[1] || ''}.`;
+      $('margin').textContent = `מגיעים ב-${pt.label}? כדאי לתכנן בין ${m.from} ל-${m.to}. ${m.textHe.split(' · ')[1]}.`;
       const curve = lotModel.getHourlyCurve(), cw = $('curve').parentElement.clientWidth, bw = ((cw - 46) / 23) * 0.72;
       $('curve').setAttribute('viewBox', `0 0 ${cw} 98`);
       $('curve').innerHTML = curve.map((c, i) => `<rect x="${23 + ((cw - 46) * i) / 23 - bw / 2}" y="${96 - c.rate * 90}" width="${bw}" height="${c.rate * 90}" rx="2" fill="${i === hour ? '#ffc90a' : c.isPeak ? '#fff' : '#6d7580'}"/>`).join('');
@@ -423,6 +423,7 @@
     host.addEventListener('click', (e) => {
       const b = e.target.closest('[data-act],[data-street]');
       if (!b) return;
+      menu(false);
       pending = b.dataset.street ? { name: 'street', street: Number(b.dataset.street) } : { name: b.dataset.act };
       root.location.hash = 'classic';
     });
