@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 
-const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform';
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform';
 
 function overlay() {
   const start = html.indexOf('id="pwFbOverlay"');
@@ -26,7 +26,7 @@ test('the feedback overlay links to the owner feedback form, prefilled with Park
   assert.ok(a, 'a real "send feedback" link must exist in the overlay');
   const url = new URL(a[1].replace(/&amp;/g, '&'));
   assert.equal(url.origin + url.pathname, FORM);
-  assert.equal(url.searchParams.get('entry.368039752'), 'ParkWiz', 'the app dropdown is prefilled');
+  assert.equal(url.searchParams.get('entry.1082034994'), 'ParkWiz', 'the app dropdown is prefilled');
   assert.match(a[2], /target="_blank"/);
   assert.match(a[2], /rel="noopener"/);
   assert.match(a[3], /משוב/);

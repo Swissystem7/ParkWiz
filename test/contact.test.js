@@ -8,7 +8,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 // The owner decided on 28.9: the public contact channel for all his apps is his Google Form
 // "משוב על האפליקציות", with the app field pre-filled as ParkWiz (an exact option of the form).
-const OWNER_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=ParkWiz';
+const OWNER_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=ParkWiz';
 
 test('one CONTACT value lives in one config file: the owner\'s Google Form, no email or phone', () => {
   const src = read('src/lib/contact.js');

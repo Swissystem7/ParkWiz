@@ -299,6 +299,10 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
   // the chart below agree instead of telling two different stories.
   let seededHour = model.lotHour();
   let spots = model.createCameraSpots(currentCam, seededHour);
+  // The lot estimate at the moment the frame was seeded. Later changes in the
+  // frame move the lot count one car at a time (see calculateOccupancy).
+  let lotAnchor = model.calculateOccupancy(spots, CAPACITY);
+  function lotOccupancy() { return model.calculateOccupancy(spots, CAPACITY, lotAnchor); }
   let showOverlay = true; let autoTimer = null; let selected = -1; let privacyActive = true;
   const canvas = document.getElementById('lotCanvas');
   const ctx = canvas.getContext('2d');
@@ -317,7 +321,7 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
   let toastUntil = 0;
 
   function updateMetrics() {
-    const occ = model.calculateOccupancy(spots, CAPACITY);
+    const occ = lotOccupancy();
     document.getElementById('kpiAvailable').textContent = occ.available;
     document.getElementById('kpiOccupied').textContent = occ.estimatedLotOccupied;
     document.getElementById('kpiRate').textContent = occ.percentage + '%';
@@ -521,14 +525,14 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
     const freeCount = spots.filter(function(s){ return !s.occupied; }).length;
     if (freeCount === 0) { announce('כל התאים בפריים כבר תפוסים.'); return; }
     applySpots(model.transitionSpot(spots, 'arrive'));
-    const occ = model.calculateOccupancy(spots, CAPACITY);
+    const occ = lotOccupancy();
     announce('נכנס רכב · פנויים בפריים: ' + occ.availableInView + ' מתוך ' + occ.totalInView + '.');
   });
   document.getElementById('btnLeave').addEventListener('click', function(){
     const occCount = spots.filter(function(s){ return s.occupied; }).length;
     if (occCount === 0) { announce('כל התאים בפריים כבר פנויים.'); return; }
     applySpots(model.transitionSpot(spots, 'leave'));
-    const occ = model.calculateOccupancy(spots, CAPACITY);
+    const occ = lotOccupancy();
     announce('יצא רכב · פנויים בפריים: ' + occ.availableInView + ' מתוך ' + occ.totalInView + '.');
   });
   document.getElementById('btnReset').addEventListener('click', function(){
@@ -543,6 +547,7 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
     // Reseeding the whole frame is not a car leaving, so it raises no events —
     // only the map rings are cleared.
     spots = model.createCameraSpots(currentCam, seededHour);
+    lotAnchor = model.calculateOccupancy(spots, CAPACITY);
     flashes = {};
     toastUntil = 0;
     document.getElementById('freedToast').hidden = true;
@@ -563,7 +568,7 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
     });
   }
   document.getElementById('btnCopySummary').addEventListener('click', function(){
-    const occ = model.calculateOccupancy(spots, CAPACITY);
+    const occ = lotOccupancy();
     const view = model.cameraView(currentCam);
     const text = 'ParkWiz פארק עתידים (' + view.label + '): ' + occ.available + '/' + CAPACITY + ' פנויים בחניון (' + occ.percentage + '% תפוסה, ' + occ.statusHe + ') · בפריים: ' + occ.availableInView + '/' + occ.totalInView + ' פנויים.';
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
@@ -600,6 +605,7 @@ button.active,[data-theme="light"] button.active{background:var(--pw-brand);bord
       document.getElementById('camDesc').textContent = view.label;
       document.getElementById('hudCam').textContent = view.hud;
       spots = model.createCameraSpots(currentCam, seededHour);
+      lotAnchor = model.calculateOccupancy(spots, CAPACITY);
       flashes = {};
       selected = -1; refresh();
       announce(view.label + ' · ' + spots.length + ' תאים מנוטרים בפריים.');
