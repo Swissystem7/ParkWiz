@@ -3,6 +3,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
+const { pathToFileURL } = require('node:url');
 const { createLocalBackend, KEY, DEMO_NAME } = require('../src/lib/live-lot-local.js');
 
 const root = path.join(__dirname, '..');
@@ -56,6 +58,31 @@ test('a broken or blocked storage starts a fresh demo instead of failing', async
   const t = tab(blocked);
   await t.login('ב', 'driver');
   assert.equal((await t.call('GET', '/api/lots')).status, 200, 'the session survives in memory');
+});
+
+test('the three files work as plain page scripts and keep the lot in localStorage', async () => {
+  const localStorage = fakeStorage();
+  const page = vm.createContext({ crypto: globalThis.crypto, localStorage, Request, Response, URL, console });
+  for (const f of ['server/store.js', 'server/app.js', 'src/lib/live-lot-local.js']) {
+    const file = path.join(root, f);
+    vm.runInContext(fs.readFileSync(file, 'utf8'), page, { filename: pathToFileURL(file).href });
+  }
+  const send = page.ParkWizLiveLotLocal.createLocalBackend();
+  const r = await send('/api/session', { method: 'POST', body: JSON.stringify({ name: 'נועה', role: 'driver' }) });
+  assert.equal(r.status, 201);
+  assert.ok(localStorage.map.has(KEY), 'the next tab finds the same lot');
+});
+
+test('a page whose browser blocks localStorage still signs in', async () => {
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+  try {
+    const r = await createLocalBackend()('/api/session', { method: 'POST', body: JSON.stringify({ name: 'נועה', role: 'driver' }) });
+    assert.equal(r.status, 201);
+  } finally {
+    if (before) Object.defineProperty(globalThis, 'localStorage', before);
+    else delete globalThis.localStorage;
+  }
 });
 
 test('the page loads the browser backend and it is precached', () => {
