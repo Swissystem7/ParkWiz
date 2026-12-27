@@ -63,9 +63,9 @@ class El {
   }
   all() { return this.children.flatMap((c) => [c, ...c.all()]); }
   path() { return this.parent ? [this, ...this.parent.path()] : [this]; }
-  matches(selector) { // a comma list of tag, #id, .class, [attr] and [attr="value"]
-    return selector.split(',').some((one) => [...one.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]|^(\w+)/g)].every(([, id, cls, attr, value, tag]) =>
-      (id && id === this.id) || (cls && this.classList.contains(cls)) || (attr && attr in this.attrs && (value === undefined || value === this.attrs[attr])) || (tag && tag === this.tagName)));
+  matches(selector) { // a comma list of tag, #id, .class and [attr]
+    return selector.split(',').some((one) => [...one.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)\]|^(\w+)/g)].every(([, id, cls, attr, tag]) =>
+      (id && id === this.id) || (cls && this.classList.contains(cls)) || (attr && attr in this.attrs) || (tag && tag === this.tagName)));
   }
   closest(selector) { return this.path().find((el) => el.matches(selector)) ?? null; }
   querySelectorAll(selector) { return this.all().filter((el) => el.matches(selector)); }
@@ -129,7 +129,7 @@ function openHome(t, { url = '', width = 390, height = 844, dpr = 2, oldBrowser 
   doc.layout = (el) => {
     const W = win.innerWidth, H = win.innerHeight, wide = W >= 900, r = Number(el.dataset.r);
     if (el.id === 'pwh-map') return [0, 0, W, W && (wide ? H : H - TABS)];
-    if (el.id === 'pwh-sheet') return wide ? [W - SIDE, 0, SIDE, H] : [0, H - TABS - SHEET, W, SHEET];
+    if (el.id === 'pwh-sheet') return [0, H - TABS - SHEET, W, SHEET]; // asked for on a phone only
     if (el.id === 'pwh-cards') return wide ? [W - SIDE, 160, SIDE, H - 200] : [0, 540, W, 200];
     if (el.matches('.pwh-st')) return wide ? [W - SIDE + 18, 172 + r * ROW, SIDE - 36, ROW - 12] : [W - 14 - CARD - r * STEP, 540, CARD, 200]; // right to left
     return [0, 0, Math.min(W, 1180), 0];
