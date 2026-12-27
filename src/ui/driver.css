@@ -133,6 +133,11 @@
 .btn-primary{background:var(--pw-brand);color:var(--pw-on-brand)}
 .btn-primary:hover{background:var(--pw-brand-hover)}
 .heatmap-btn,.pw-theme-toggle{min-height:44px;border-radius:var(--pw-radius-md)}
+/* Driver demo on a phone: the extra buttons wrap to a second line instead of pushing the page sideways. */
+@media(max-width:600px){
+  .topbar{flex-wrap:wrap}
+  .topbar .search-wrap{flex:1 1 130px;min-width:0}
+}
 .filter-bar{gap:8px;padding:8px 16px;border-bottom:1px solid var(--pw-line)}
 .filter-label{color:var(--pw-muted);font-size:.81rem;font-weight:500}
 .filter-btn,.arrival-chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--pw-line);background:var(--pw-surface);color:var(--pw-ink);font-size:.81rem;font-weight:600}
