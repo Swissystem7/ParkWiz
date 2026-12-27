@@ -112,3 +112,13 @@ test('validatePrivacyCompliance detects forbidden PII/LPR and allows clean paylo
   assert.ok(dirtyResult.violations.includes('licensePlate'));
   assert.ok(dirtyResult.violations.includes('faceIdent'));
 });
+
+test('one car leaving the frame frees one place in the lot, not a scaled-up ten', () => {
+  const spots = lotModel.createCameraSpots('cam-01', 9);
+  const anchor = lotModel.calculateOccupancy(spots, 220);
+  const left = lotModel.calculateOccupancy(lotModel.transitionSpot(spots, 'leave'), 220, anchor);
+  assert.equal(left.available, anchor.available + 1);
+  assert.equal(left.estimatedLotOccupied, anchor.estimatedLotOccupied - 1);
+  assert.equal(left.available + left.estimatedLotOccupied, 220);
+  assert.deepEqual(lotModel.calculateOccupancy(spots, 220, anchor), anchor);
+});

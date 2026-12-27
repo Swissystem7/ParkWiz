@@ -276,7 +276,11 @@
     return createCameraSpots('cam-01', hour);
   }
 
-  function calculateOccupancy(spots, lotCapacity = ATIDIM_LOT.totalCapacity) {
+  // anchor (optional) = the result of an earlier call for the same frame. With it
+  // the lot moves by exactly the cars that moved in the frame since then: one car
+  // out frees one place. Without it every bay in view is scaled up to the whole
+  // lot, so a single car would move the lot count by about ten.
+  function calculateOccupancy(spots, lotCapacity = ATIDIM_LOT.totalCapacity, anchor = null) {
     const list = Array.isArray(spots) ? spots : [];
     const capacity = Math.max(1, Math.round(Number(lotCapacity) || ATIDIM_LOT.totalCapacity));
     const occupiedInView = list.filter((s) => Boolean(s && s.occupied)).length;
@@ -284,9 +288,11 @@
     const viewRate = totalInView > 0 ? occupiedInView / totalInView : 0;
 
     // Extrapolate to whole lot if spots represent a sample zone, or use direct if capacity matches
-    const estimatedLotOccupied = totalInView === capacity
-      ? occupiedInView
-      : Math.round(viewRate * capacity);
+    const anchored = Boolean(anchor) && anchor.capacity === capacity && anchor.totalInView === totalInView;
+    const scaled = totalInView === capacity ? occupiedInView : Math.round(viewRate * capacity);
+    const estimatedLotOccupied = anchored
+      ? anchor.estimatedLotOccupied + (occupiedInView - anchor.occupiedInView)
+      : scaled;
     const clampedOccupied = clamp(estimatedLotOccupied, 0, capacity);
     const available = capacity - clampedOccupied;
 

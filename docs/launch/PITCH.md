@@ -39,6 +39,6 @@
 
 ## ערוץ פנייה
 
-[טופס Google «משוב על האפליקציות» (ממולא מראש: ParkWiz)](https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=ParkWiz) — זה הערך של `CONTACT` ב־[`src/lib/contact.js`](../../src/lib/contact.js).
+[טופס Google «משוב על האפליקציות» (ממולא מראש: ParkWiz)](https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=ParkWiz) — זה הערך של `CONTACT` ב־[`src/lib/contact.js`](../../src/lib/contact.js).
 
 — אבירן

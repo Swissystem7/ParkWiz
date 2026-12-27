@@ -33,14 +33,14 @@
 חשוב לי לומר: הדיוק מול ספירה ידנית עדיין בשלב מדידה, ואין לי עדיין מספר.
 
 בקשה אחת: 10 דקות שיחה, או תשובה קצרה בטופס — האם סקר כזה רלוונטי אצלכם?
-https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=ParkWiz
+https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=ParkWiz
 
 תודה,
 אבירן
 
 ## נוסח 2 — וואטסאפ / לינקדאין (הודעה לעמוד הארגון או למוקד)
 
-שלום, אני אבירן ממנתניה. פיתחתי כלי דפדפן שמפיק סקר תפוסת חניה (תפוס/פנוי, בלי לוחיות) מצילומים של מצלמה שכבר קיימת. הדיוק מול ספירה ידנית עדיין בשלב מדידה. אשמח שתעבירו לגורם בתחום תנועה/חניה או חדשנות — מבקש רק 10 דקות משוב. פרטים וטופס: https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=ParkWiz
+שלום, אני אבירן ממנתניה. פיתחתי כלי דפדפן שמפיק סקר תפוסת חניה (תפוס/פנוי, בלי לוחיות) מצילומים של מצלמה שכבר קיימת. הדיוק מול ספירה ידנית עדיין בשלב מדידה. אשמח שתעבירו לגורם בתחום תנועה/חניה או חדשנות — מבקש רק 10 דקות משוב. פרטים וטופס: https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=ParkWiz
 
 ## לפני שליחה
 
