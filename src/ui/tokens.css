@@ -7,9 +7,20 @@
    sets data-theme="light" from the visitor's choice or their OS preference;
    the light theme is the design's own palette, the dark theme is the same
    family (ink + teal) for night use.
-   Fonts are local-first (IBM Plex Sans Hebrew as in the design, then Heebo /
-   Rubik when installed, then the OS UI font): the pages must work offline in
-   a car park, so no web-font CDN. */
+   Fonts are local-first (IBM Plex Sans Hebrew as in the design, served from
+   src/ui/fonts, then Heebo / Rubik, then the OS UI font): the pages must work
+   offline in a car park, so no web-font CDN. */
+/* Self-hosted fonts (SIL OFL 1.1, licences next to the files): the design's own
+   faces, served from this origin so the pages keep working offline. */
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-hebrew-400.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+2D,U+A0,U+307-308,U+5B0-5BC,U+5BE-5BF,U+5C1-5C2,U+5D0-5EA,U+5F0-5F4,U+20AA,U+FB1F-FB20,U+FB2A-FB36,U+FB38-FB3C,U+FB3E,U+FB40-FB41,U+FB43-FB44,U+FB46-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-latin-400.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-hebrew-500.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+2D,U+A0,U+307-308,U+5B0-5BC,U+5BE-5BF,U+5C1-5C2,U+5D0-5EA,U+5F0-5F4,U+20AA,U+FB1F-FB20,U+FB2A-FB36,U+FB38-FB3C,U+FB3E,U+FB40-FB41,U+FB43-FB44,U+FB46-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-latin-500.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-hebrew-600.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+2D,U+A0,U+307-308,U+5B0-5BC,U+5BE-5BF,U+5C1-5C2,U+5D0-5EA,U+5F0-5F4,U+20AA,U+FB1F-FB20,U+FB2A-FB36,U+FB38-FB3C,U+FB3E,U+FB40-FB41,U+FB43-FB44,U+FB46-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-latin-600.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-hebrew-700.woff2) format('woff2');unicode-range:U+0,U+D,U+20,U+2D,U+A0,U+307-308,U+5B0-5BC,U+5BE-5BF,U+5C1-5C2,U+5D0-5EA,U+5F0-5F4,U+20AA,U+FB1F-FB20,U+FB2A-FB36,U+FB38-FB3C,U+FB3E,U+FB40-FB41,U+FB43-FB44,U+FB46-FB4F}
+@font-face{font-family:'IBM Plex Sans Hebrew';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-latin-700.woff2) format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303-304,U+308,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:300 900;font-display:swap;src:url(fonts/rubik-latin.woff2) format('woff2');unicode-range:U+20-7E,U+A0-FF,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2212}
 :root{
   --pw-font:'IBM Plex Sans Hebrew','Heebo','Rubik',system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Hebrew',Arial,sans-serif;
   --pw-font-num:'IBM Plex Sans Hebrew','Rubik','Heebo',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
