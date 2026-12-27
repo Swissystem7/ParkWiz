@@ -13,7 +13,9 @@
 //   POST /api/lots/:id/spots/:spot  {occupied, ifVersion?}   owning manager only
 //   POST /api/lots/:id/spots/:spot/claim       driver only, first claim wins
 'use strict';
-const { StoreError } = require('./store');
+// Also a plain <script> (window.ParkWizApp), loaded after server/store.js.
+((root) => {
+const { StoreError } = root.ParkWizStore || require('./store');
 
 const MAX_BODY = 64 * 1024;
 const JSON_HEADERS = {
@@ -98,4 +100,6 @@ function createApp(store) {
   return { handle };
 }
 
-module.exports = { createApp };
+if (typeof module === 'object' && module.exports) module.exports = { createApp };
+else root.ParkWizApp = { createApp };
+})(globalThis);
