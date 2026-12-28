@@ -50,6 +50,7 @@ test('index.html changed, so the service worker cache moved past v7', () => {
   assert.ok(v >= 8, 'cache version ' + v);
 });
 
-test('links inside the dark modals get a light color (the default blue was unreadable on the dark panel)', () => {
-  assert.match(html, /\.pw-modal a\{color:#7dd3fc/);
+test('links inside the modals take the theme colour (the default blue was unreadable on the dark panel)', () => {
+  assert.match(html, /\.pw-modal a\{color:var\(--blue\)/);
+  assert.match(html, /--blue:var\(--pw-info\)/);
 });
