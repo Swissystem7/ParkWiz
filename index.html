@@ -1430,17 +1430,41 @@ const CURBS = STREETS_DEF.map((s, idx) => {
 
 // ─── מצב הגעה ליעד: מה יש סביב היעד לפי מפת המדרכות ───
 let destMarker = null, destCircle = null;
+let arrivalDest = null; // { lat, lng, name } while the arrival panel is open
 function distM(a, b) { // מרחק מטרים משוער
   const dy = (a[0]-b[0]) * 111320, dx = (a[1]-b[1]) * 94000;
   return Math.sqrt(dx*dx + dy*dy);
 }
+// What the list's heading promises: free first, then by distance. Only a free kerb counts as
+// free. A time-limited one may still cost money, so it stands with the rest, by distance.
+function freeThenNear(x, y) {
+  return (y.ch.type === 'free') - (x.ch.type === 'free') || x.d - y.d;
+}
+// A street is six kerb segments, and two of them can be equally far from the destination.
+// So each street gives one row, the best of its segments, and never fills the list by itself.
+function nearbyParking(at, limit = 3) {
+  const best = new Map();
+  CURBS.flat().forEach(ch => {
+    const row = { ch, d: distM(at, ch.mid) };
+    if (row.d > 300 || !CURB_TYPES[ch.type].park) return;
+    const known = best.get(ch.street);
+    if (!known || freeThenNear(row, known) < 0) best.set(ch.street, row);
+  });
+  return [...best.values()].sort(freeThenNear).slice(0, limit);
+}
 function arrivalMode(lat, lng, name) {
   if (!realMap) return;
+  arrivalDest = { lat, lng, name };
   if (destMarker) { destMarker.remove(); destCircle.remove(); }
   destMarker = L.marker([lat, lng]).addTo(realMap).bindTooltip('🎯 ' + name);
   destCircle = L.circle([lat, lng], { radius: 300, color:PW_MAP_COLORS.brand, weight:1.5, fillOpacity:0.05 }).addTo(realMap);
   realMap.setView([lat, lng], 16);
-
+  renderAll();
+}
+// Drawn again with everything else, so its chances follow the arrival time and new reports.
+function renderArrivalPanel() {
+  if (!arrivalDest) return;
+  const { lat, lng, name } = arrivalDest;
   const near = CURBS.flat().filter(ch => distM([lat,lng], ch.mid) <= 300);
   const counts = {};
   near.forEach(ch => { counts[ch.type] = (counts[ch.type]||0) + 1; });
@@ -1452,15 +1476,14 @@ function arrivalMode(lat, lng, name) {
       <div style="flex:1">${CURB_TYPES[t].label}</div><b>${pct}% (דמו)</b></div>`;
   }).join('');
 
-  const legal = near.filter(ch => CURB_TYPES[ch.type].park)
-    .map(ch => ({ ch, d: Math.round(distM([lat,lng], ch.mid)), s: STREETS_DEF[ch.street] }))
-    .sort((x,y) => (x.ch.type==='free'?-40:0) + x.d - ((y.ch.type==='free'?-40:0) + y.d))
-    .slice(0, 3);
-  const list = legal.map(({ch,d,s}) => `
+  const list = nearbyParking([lat, lng]).map(({ ch, d }) => {
+    const predictedPct = getCurrentHourAvailabilityPct(ch.street);
+    return `
     <div onclick="selectStreet(${ch.street})" style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;font-size:.72rem;cursor:pointer">
-      <div><b style="color:${CURB_TYPES[ch.type].c}">●</b> ${s.name} · ${CURB_TYPES[ch.type].label}</div>
-      <div>${d} מ' · ${s.avail}% פנוי (דמו)</div>
-    </div>`).join('') || '<div style="font-size:.72rem;color:var(--muted)">לא מצאנו בהדגמה חניה מותרת במרחק הליכה קצר</div>';
+      <div><b style="color:${CURB_TYPES[ch.type].c}">●</b> ${STREETS_DEF[ch.street].name} · ${CURB_TYPES[ch.type].label}</div>
+      <div>${Math.round(d)} מ' · ${predictedPct}% פנוי (דמו)</div>
+    </div>`;
+  }).join('') || '<div style="font-size:.72rem;color:var(--muted)">לא מצאנו בהדגמה חניה מותרת במרחק הליכה קצר</div>';
 
   const panel = document.getElementById('arrivalPanel');
   panel.style.display = 'block';
@@ -1471,7 +1494,6 @@ function arrivalMode(lat, lng, name) {
     ${list}
     <div style="font-size:.63rem;color:var(--muted);margin-top:4px">⛔ אדום-לבן בפינות = אסור עצירה · 🩷 שמורה = אל תתפתה, הקנס 250-1,000 ₪</div>
     <div style="text-align:left;margin-top:4px"><b style="font-size:.68rem;color:var(--muted);cursor:pointer" onclick="clearArrival()">✕ סגור</b></div>`;
-  renderAll();
 }
 // ─── מצב חופשה: תכנון חניה מראש ליעד ושעה (חיזוי לפי דפוסי שעה + חניונים אמיתיים) ───
 const VAC_DESTS = [
@@ -1545,6 +1567,7 @@ async function toggleTlvLayer() {
 }
 
 function clearArrival() {
+  arrivalDest = null;
   if (destMarker) { destMarker.remove(); destCircle.remove(); destMarker = destCircle = null; }
   const p = document.getElementById('arrivalPanel');
   p.style.display = 'none';
@@ -2166,7 +2189,11 @@ function setArrivalOffset(offsetMin) {
     chip.classList.toggle('active', on);
     chip.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
-  renderSidePanel();
+  // Every chance on the full map is for the chosen time, not only the list of streets.
+  route.parkings.forEach(p => { p.prob = routeSpotPct(route.targetIdx, p.spread); });
+  renderRoutePanel();
+  renderAll();
+  if (document.getElementById('recoCard').classList.contains('show')) showRecommended(recoTargetIdx);
   if (selectedStreetIdx !== null && document.getElementById('streetCardOverlay').classList.contains('show')) {
     renderStreetCard(selectedStreetIdx, false);
   }
@@ -2429,6 +2456,7 @@ function closeProfile(e) {
 // ─── Actions ─────────────────────────────────────────────────────
 function renderAll() {
   renderSidePanel();
+  renderArrivalPanel();
   positionUserDot();
   updateRealMap();
   updateLeafletOverlays();
@@ -2923,7 +2951,9 @@ function walkMinutes(target, s) {
   return Math.max(2, Math.min(8, Math.round(2 + Math.abs(s.pos - target.pos) * 8 + (s.isH !== target.isH ? 1 : 0))));
 }
 
+let recoTargetIdx = null; // the search behind the open card, to draw it again for another time
 function showRecommended(targetIdx) {
+  recoTargetIdx = targetIdx;
   const target = targetIdx !== null ? STREETS_DEF[targetIdx] : null;
   // Rank and display by the same time-aware percentage the map markers and the
   // side panel show (getCurrentHourAvailabilityPct defaults to the selected
@@ -3059,15 +3089,20 @@ function pointAt(path, t) {
   return path[path.length-1];
 }
 
+// A drawn spot is a little above or below its street's chance at the chosen time.
+function routeSpotPct(targetIdx, spread) {
+  const base = targetIdx !== null ? getCurrentHourAvailabilityPct(targetIdx) : 50;
+  return Math.max(8, Math.min(96, Math.round(base + spread)));
+}
 function genRouteParkings(targetIdx) {
-  const baseProb = targetIdx !== null ? STREETS_DEF[targetIdx].avail : 50;
   return [0.35, 0.5, 0.65, 0.8, 0.92].map((f, i) => {
     const p = pointAt(route.path, f);
     const type = Math.random() < 0.5 ? 'blue' : 'free';
-    const prob = Math.max(8, Math.min(96, Math.round(baseProb + (Math.random()-0.5)*26)));
+    const spread = (Math.random()-0.5)*26;
+    const prob = routeSpotPct(targetIdx, spread);
     const walk = Math.max(1, Math.round((1-f)*8));
     const price = type === 'blue' ? (5.9 + Math.round(Math.random()*3)*0.3).toFixed(2) : null;
-    return { id:i, x:p.x+(Math.random()-.5)*.015, y:p.y+(Math.random()-.5)*.015, type, prob, walk, price, taken:false };
+    return { id:i, x:p.x+(Math.random()-.5)*.015, y:p.y+(Math.random()-.5)*.015, type, spread, prob, walk, price, taken:false };
   });
 }
 
