@@ -3,5 +3,6 @@
     "api/assign.js": {
       "maxDuration": 10
     }
-  }
+  },
+  "ignoreCommand": "exit 1"
 }
