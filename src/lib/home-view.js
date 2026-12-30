@@ -150,7 +150,7 @@
       const pin = at();
       $('tags').innerHTML = order.map((i, r) => {
         const hot = r === selected, m = hot ? nearestOnLine(streets[i].pts, pin)[1] : midpoint(streets[i].pts), p = chance(i);
-        return `<button type="button" class="pwh-tag${hot ? ' pwh-on' : ''}" data-r="${r}" style="left:${m[0]}px;top:${m[1] + (hot ? 46 : 0)}px" aria-label="${esc(gershayim(streets[i].name))}, הערכת סיכוי ${p} אחוז"><span>${p}%</span></button>`;
+        return `<button type="button" class="pwh-tag${hot ? ' pwh-on' : ''}" data-r="${r}" style="left:${m[0]}px;top:${m[1] + (hot ? 46 : 0)}px" aria-label="${esc(gershayim(streets[i].name))}, סיכוי ${p} אחוז, הערכת דמו"><span>${p}%<small>דמו</small></span></button>`;
       }).join('') + `<div class="pwh-pin" style="left:${pin[0]}px;top:${pin[1]}px"><b>${esc(data.destinations[dest].name)}</b></div>`;
     }
 
@@ -164,7 +164,7 @@
     function drawCards() {
       $('cards').innerHTML = order.map((i, r) => {
         const s = streets[i], p = chance(i);
-        return `<article class="pwh-st${r === selected ? ' pwh-on' : ''}" data-r="${r}"><div class="pwh-sign"><div><h2>${esc(gershayim(s.name))}</h2><small dir="ltr" lang="en">${esc(s.en)}</small></div><span class="pwh-pct">${p}<i>%</i></span></div>`
+        return `<article class="pwh-st${r === selected ? ' pwh-on' : ''}" data-r="${r}"><div class="pwh-sign"><div><h2>${esc(gershayim(s.name))}</h2><small dir="ltr" lang="en">${esc(s.en)}</small></div><div class="pwh-num"><span class="pwh-pct">${p}<i>%</i></span><small class="pwh-est">הערכת דמו</small></div></div>`
           + `<div class="pwh-meta"><span>${TYPE_HE[s.type] || ''}</span><span>${walk(i)} דק׳ הליכה ליעד</span></div>${kerb(i, p)}`
           + `<div class="pwh-go2"><a href="${wazeUrl(data, s.pts, at())}" target="_blank" rel="noopener">לנסוע לשם</a><button type="button" data-street="${s.idx}" aria-haspopup="dialog">פרטים ושעות</button></div></article>`;
       }).join('');
@@ -342,7 +342,7 @@
       const after = chance(i);
       refresh(true);
       app.toast(after > before
-        ? `תודה! הסיכוי ב${gershayim(streets[i].name)} עלה מ-${before}% ל-${after}%. הדיווח נרשם בדפדפן הזה בלבד (דמו).`
+        ? `תודה! הערכת הדמו ל${gershayim(streets[i].name)} עלתה מ-${before}% ל-${after}%. הדיווח נרשם בדפדפן הזה בלבד (דמו).`
         : 'תודה! הדיווח נרשם בדפדפן הזה בלבד (דמו).');
     }
     $('leave').addEventListener('click', leave);

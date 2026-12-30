@@ -60,6 +60,12 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
 .ac-item:last-child{border:none}
 .ac-item:hover,.ac-item:focus-visible{background:rgba(34,197,94,.1);color:var(--green)}
 .ac-item:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+/* «no results»: the status region is always in the page, so screen readers hear it fill up */
+#searchNone{position:absolute;top:calc(100% + 4px);right:0;left:0;z-index:50}
+.search-none{padding:10px 14px;background:var(--pw-surface);color:var(--pw-ink);border:1.5px solid var(--pw-attn);border-radius:var(--pw-radius-md);box-shadow:var(--pw-shadow-2);font-size:.82rem;line-height:1.45}
+.search-none strong{display:block;font-size:.95rem;color:var(--pw-attn)}
+/* «demo» right beside a number that nobody measured */
+.demo-tag{display:inline-block;padding:1px 6px;border:1px dashed var(--pw-attn);border-radius:6px;background:var(--pw-attn-soft);color:var(--pw-attn);font-size:.7rem;font-weight:700;line-height:1.35;white-space:nowrap}
 .btn{padding:7px 14px;border-radius:20px;border:none;cursor:pointer;font-size:0.8rem;font-weight:600;font-family:inherit;transition:all.2s;white-space:nowrap}
 .btn-primary{background:var(--green);color:var(--pw-on-brand)}
 .btn-ghost{background:rgba(255,255,255,.06);color:var(--muted);border:1px solid var(--border)}
@@ -727,7 +733,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
   <div class="pwh-dim" id="pwh-dim" hidden></div>
   <section class="pwh-street" id="pwh-street" role="dialog" aria-labelledby="pwh-stN" hidden>
     <div class="pwh-stTop"><p>הדגמה, לא מדידה ברחוב</p><button type="button" id="pwh-stX" aria-label="סגירת פרטי הרחוב"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <div class="pwh-sign"><div><h2 id="pwh-stN" tabindex="-1"></h2><small dir="ltr" lang="en" id="pwh-stE"></small></div><div class="pwh-stNow"><b id="pwh-stT"></b><span class="pwh-pct"><span id="pwh-stP"></span><i>%</i></span></div></div>
+    <div class="pwh-sign"><div><h2 id="pwh-stN" tabindex="-1"></h2><small dir="ltr" lang="en" id="pwh-stE"></small></div><div class="pwh-stNow"><b id="pwh-stT"></b><span class="pwh-pct"><span id="pwh-stP"></span><i>%</i></span><small class="pwh-est">הערכת דמו</small></div></div>
     <div class="pwh-stBody" id="pwh-stBody">
       <div class="pwh-road"><div id="pwh-stK" role="img" aria-label=""></div><p id="pwh-stW"></p>
         <h3 id="pwh-stH">24 השעות הקרובות</h3>
@@ -944,15 +950,15 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <button type="button" class="sc-close" id="scCloseBtn" onclick="closeStreetCard(event)" aria-label="סגור פרטי רחוב" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0 6px;line-height:1">✕</button>
     </div>
     <div class="sc-avail">
-      <div class="sc-avail-pct" id="scPct" style="color:var(--green)">45%</div>
+      <div style="text-align:center"><div class="sc-avail-pct" id="scPct" style="color:var(--green)">45%</div><span class="demo-tag">הערכת דמו</span></div>
       <div class="sc-bar-track" style="flex:1"><div class="sc-bar-fill" id="scBarFill" style="width:45%;background:var(--green)"></div></div>
       <div class="sc-avail-label" id="scLabel">בינוני<br><span style="font-size:0.7rem;color:var(--muted)">זמינות חניה</span></div>
     </div>
     <div class="sc-chance">
-      <span class="chance-badge chance-mid" id="scChanceBadge"><span>סיכוי למצוא חניה</span><strong>45%</strong></span>
+      <span class="chance-badge chance-mid" id="scChanceBadge"><span>סיכוי לחניה, הערכת דמו</span><strong>45%</strong></span>
     </div>
-    <div class="sc-tariff" id="scTariff">💰 תעריף חניה: ₪6.20 לשעה (כחול-לבן)</div>
-    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px">זמינות לפי שעה (08:00–22:00)</div>
+    <div class="sc-tariff" id="scTariff">💰 תעריף חניה: ₪6.20 לשעה (מחיר דמו) · כחול-לבן</div>
+    <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px">זמינות לפי שעה (08:00–22:00), הערכת דמו</div>
     <div class="sc-mini-chart" id="scMiniChart"></div>
     <div class="sc-mini-labels" id="scMiniLabels"></div>
     <div class="sc-community" id="scCommunity">📍 7 חניות פנויות כרגע לפי קהילה</div>
@@ -972,12 +978,13 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
   <div class="topbar-brand" style="display:flex;flex-direction:column;align-items:flex-start">
     <div class="logo"><span class="logo-mark" aria-hidden="true">P</span> ParkWiz</div>
     <div class="logo-sub">העוזר החכם לחניה ברחוב</div>
-    <div class="logo-sub" style="color:var(--green);opacity:.8">הסתברויות אמיתיות, לא הבטחות</div>
+    <div class="logo-sub" style="color:var(--green);opacity:.8">הערכות דמו, לא הבטחות</div>
   </div>
   <span class="free-pill" data-consumer-demo id="planPill">חינם</span>
   <div class="search-wrap">
-    <input class="search-box" id="searchInput" role="combobox" placeholder="חפש רחוב בנתניה..." autocomplete="off" oninput="onSearch(this.value)" onblur="setTimeout(closeAC,200)" aria-label="חיפוש רחוב בנתניה" aria-autocomplete="list" aria-controls="autocomplete" aria-expanded="false">
+    <input class="search-box" id="searchInput" role="combobox" placeholder="חפש רחוב בנתניה..." autocomplete="off" oninput="onSearch(this.value)" onkeydown="onSearchKey(event)" onblur="setTimeout(closeAC,200)" aria-label="חיפוש רחוב בנתניה" aria-autocomplete="list" aria-controls="autocomplete" aria-expanded="false">
     <div class="autocomplete" id="autocomplete" role="listbox" aria-label="הצעות רחובות"></div>
+    <div id="searchNone" role="status"></div>
   </div>
   <button class="btn btn-ghost" data-consumer-demo onclick="liveParkingEvent()" type="button" aria-label="אירוע לדוגמה — הוספה למפה">אירוע לדוגמה</button>
   <button type="button" class="heatmap-btn" id="heatmapBtn" onclick="toggleHeatmap()" aria-pressed="false" aria-label="הצג או הסתר שכבת חום">🌡️ חום</button>
@@ -1329,7 +1336,7 @@ body:not(.consumer-demo-on) [data-consumer-demo]{display:none!important}
       <button type="button" class="reserve-close" id="reserveCloseBtn" onclick="closeReserve(event)" aria-label="סגור חלון הזמנה" style="background:none;border:none;color:var(--muted);font-size:1.25rem;cursor:pointer;padding:0 6px;line-height:1">✕</button>
     </div>
     <div style="font-size:0.82rem;color:var(--muted)" id="reserveAddr">רחוב הרצל 42</div>
-    <div class="reserve-price">₪4.50</div>
+    <div class="reserve-price">₪4.50 <span class="demo-tag">מחיר דמו</span></div>
     <div class="reserve-sub">30 דקות · תשלום בסיום</div>
     <div style="font-size:0.68rem;color:#eab308;background:rgba(234,179,8,.1);border-radius:8px;padding:5px 8px;margin-bottom:12px">🧪 סימולציה — אין חיוב ואין שריון מקום אמיתי בגרסת הדגמה זו</div>
     <div class="reserve-actions">
@@ -1442,7 +1449,7 @@ function arrivalMode(lat, lng, name) {
     const pct = Math.round(n/total*100);
     return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:.72rem">
       <div style="width:10px;height:10px;border-radius:3px;background:${CURB_TYPES[t].c};flex-shrink:0"></div>
-      <div style="flex:1">${CURB_TYPES[t].label}</div><b>${pct}%</b></div>`;
+      <div style="flex:1">${CURB_TYPES[t].label}</div><b>${pct}% (דמו)</b></div>`;
   }).join('');
 
   const legal = near.filter(ch => CURB_TYPES[ch.type].park)
@@ -1452,7 +1459,7 @@ function arrivalMode(lat, lng, name) {
   const list = legal.map(({ch,d,s}) => `
     <div onclick="selectStreet(${ch.street})" style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;font-size:.72rem;cursor:pointer">
       <div><b style="color:${CURB_TYPES[ch.type].c}">●</b> ${s.name} · ${CURB_TYPES[ch.type].label}</div>
-      <div>${d} מ' · ${s.avail}% פנוי</div>
+      <div>${d} מ' · ${s.avail}% פנוי (דמו)</div>
     </div>`).join('') || '<div style="font-size:.72rem;color:var(--muted)">לא מצאנו בהדגמה חניה מותרת במרחק הליכה קצר</div>';
 
   const panel = document.getElementById('arrivalPanel');
@@ -1502,14 +1509,14 @@ async function planVacation() {
 
   const rows = opts.map(o => `
     <div onclick="selectStreet(${o.i})" style="display:flex;justify-content:space-between;padding:6px 8px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;font-size:.72rem;cursor:pointer">
-      <div>🅿 רחוב ${o.s.name} <span style="color:${availColor(o.prob)}">סיכוי ${o.prob}%</span> ב-${VAC_HOURS[hi]}</div>
+      <div>🅿 רחוב ${o.s.name} <span style="color:${availColor(o.prob)}">סיכוי ${o.prob}% (דמו)</span> ב-${VAC_HOURS[hi]}</div>
       <div>${o.dist} מ' · ~${Math.max(1,Math.round(o.dist/80))} דק' הליכה</div>
     </div>`).join('');
 
   document.getElementById('vacPlan').innerHTML = `
     <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">התוכנית ל<b style="color:#fbbf24">${d.name}</b> בשעה ${VAC_HOURS[hi]}:</div>
     ${rows || '<div style="font-size:.7rem;color:var(--muted)">אין בהדגמה רחוב קרוב ליעד הזה</div>'}
-    ${priv ? `<div onclick="openRent(${priv.i})" style="padding:6px 8px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);border-radius:8px;margin-bottom:4px;font-size:.72rem;cursor:pointer">🏠 <b>שריין מראש</b>: חניה פרטית של ${priv.p.owner} · ₪${priv.p.price}/שעה · ${priv.d} מ' (הדגמה, בלי מקום שמור באמת)</div>` : ''}
+    ${priv ? `<div onclick="openRent(${priv.i})" style="padding:6px 8px;background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);border-radius:8px;margin-bottom:4px;font-size:.72rem;cursor:pointer">🏠 <b>שריין מראש</b>: חניה פרטית של ${priv.p.owner} · ₪${priv.p.price}/שעה (מחיר דמו) · ${priv.d} מ' (הדגמה, בלי מקום שמור באמת)</div>` : ''}
     ${lot ? `<div style="padding:6px 8px;background:rgba(14,165,233,.1);border:1px solid rgba(14,165,233,.3);border-radius:8px;font-size:.72rem">🛟 <b>תוכנית ב' בטוחה</b>: ${lot.NAME || 'מגרש חניה'} · ${Math.round(lotD)} מ' — מגרשי חניה נתניה, המרכז למיפוי ישראל (יובאו 07/2026) · מיקום בלבד, לא תפוסה</div>` : ''}
     <div style="display:flex;gap:6px;margin-top:5px">
       <button onclick="window.open('https://waze.com/ul?ll=${d.lat},${d.lng}&navigate=yes','_blank')" style="flex:1;background:#33ccff22;color:#7dd3fc;border:1px solid #38bdf855;border-radius:8px;padding:5px;font-size:.7rem;cursor:pointer">🚗 Waze ליעד</button>
@@ -1573,7 +1580,7 @@ function initRealMap() {
       radius: 13, color:PW_MAP_COLORS.ink, weight:2,
       fillColor: availColor(pct), fillOpacity: 0.95,
     }).addTo(realMap);
-    mk.bindTooltip(`${s.name} · סיכוי ${pct}% (הערכה, לא הבטחה)`, {direction:'top'});
+    mk.bindTooltip(`${s.name} · סיכוי ${pct}% (הערכת דמו, לא הבטחה)`, {direction:'top'});
     mk.on('click', () => selectStreet(idx));
     midMarkers.push(mk);
   });
@@ -1591,7 +1598,7 @@ function updateRealMap() {
     const pct = getCurrentHourAvailabilityPct(idx);
     if (midMarkers[idx]) {
       midMarkers[idx].setStyle({ fillColor: availColor(pct) });
-      midMarkers[idx].bindTooltip(`${s.name} · סיכוי ${pct}% (הערכה, לא הבטחה)`, {direction:'top'});
+      midMarkers[idx].bindTooltip(`${s.name} · סיכוי ${pct}% (הערכת דמו, לא הבטחה)`, {direction:'top'});
     }
     if (segLayers[idx]) segLayers[idx].setStyle({
       opacity: activeFilters[s.type] ? 0.85 : 0.15,
@@ -1676,7 +1683,7 @@ function privPopupHtml(i) {
   const fitOk = p.len >= getVehicle().len + 0.2;
   return `<div style="direction:rtl;min-width:175px">
     <b>🏠 חניה פרטית — ${p.owner}</b><br>${p.addr}<br>
-    ₪${p.price}/שעה · אורך ${p.len} מ' · ${fitOk?'✓ מתאים לרכב שלך':'✗ צר לרכבך'}<br>
+    ₪${p.price}/שעה (מחיר דמו) · אורך ${p.len} מ' · ${fitOk?'✓ מתאים לרכב שלך':'✗ צר לרכבך'}<br>
     <button onclick="bookPrivate(${i})" ${p.booked?'disabled':''}
       style="margin-top:6px;background:${p.booked?'#555':'#a855f7'};color:#fff;border:none;border-radius:8px;padding:6px 12px;cursor:pointer">
       ${p.booked?('שלך עד '+p.until+' ✓'):'הזמן עכשיו'}</button></div>`;
@@ -1685,7 +1692,7 @@ function initPrivateSpots() {
   if (!realMap || privMarkers.length) return;
   PRIVATE_SPOTS.forEach((p,i) => {
     const mk = L.circleMarker([p.lat,p.lng], { radius:11, color:'#fff', weight:2, fillColor:'#a855f7', fillOpacity:.95 }).addTo(realMap);
-    mk.bindTooltip(`🏠 ₪${p.price}/שעה — ${p.owner}`, {direction:'top'});
+    mk.bindTooltip(`🏠 ₪${p.price}/שעה (מחיר דמו) — ${p.owner}`, {direction:'top'});
     mk.bindPopup(privPopupHtml(i));
     privMarkers.push(mk);
   });
@@ -1742,7 +1749,7 @@ function rentPrice(i) {
   const h = +document.getElementById('rentHours').value;
   const base = p.price * h, fee = Math.ceil(base * PW_FEE), total = base + fee;
   document.getElementById('rentCalc').innerHTML =
-    `חניה: ₪${base} (${h} שע' × ₪${p.price}) · עמלת ParkWiz: ₪${fee}<br><b style="font-size:.9rem">סה"כ: ₪${total}</b>`;
+    `חניה: ₪${base} (${h} שע' × ₪${p.price}) · עמלת ParkWiz: ₪${fee}<br><b style="font-size:.9rem">סה"כ: ₪${total} (מחיר דמו)</b>`;
   const ok = document.getElementById('rentTerms').checked;
   const btn = document.getElementById('rentPayBtn');
   btn.disabled = !ok;
@@ -1768,7 +1775,7 @@ function renderPrivateList() {
   if (!el) return;
   el.innerHTML = PRIVATE_SPOTS.map((p,i)=>`
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:10px;margin-bottom:6px;font-size:.75rem">
-      <div><b>${p.addr}</b><br><span style="color:var(--muted)">₪${p.price}/שעה · ${p.len} מ' · ${p.owner}</span></div>
+      <div><b>${p.addr}</b><br><span style="color:var(--muted)">₪${p.price}/שעה (מחיר דמו) · ${p.len} מ' · ${p.owner}</span></div>
       <button onclick="bookPrivate(${i})" ${p.booked?'disabled':''}
         style="background:${p.booked?'#374151':'#a855f7'};color:#fff;border:none;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:.72rem;flex-shrink:0">
         ${p.booked?('שלך עד '+p.until+' ✓'):'הזמן'}</button>
@@ -2000,7 +2007,7 @@ function chanceLevel(pct) {
 }
 
 function chanceBadgeHTML(pct) {
-  return `<span class="chance-badge chance-${chanceLevel(pct)}"><span>סיכוי למצוא חניה</span><strong>${pct}%</strong></span>`;
+  return `<span class="chance-badge chance-${chanceLevel(pct)}"><span>סיכוי לחניה, הערכת דמו</span><strong>${pct}%</strong></span>`;
 }
 
 function parkingTypeLabel(type) {
@@ -2010,9 +2017,9 @@ function parkingTypeLabel(type) {
 // What the demo says about paying, for the street card and for the new street panel.
 const PARKING_PAY = { blueRate: '₪6.20', timedHours: 3 };
 function parkingTariffLabel(type) {
-  if (type === 'blue') return `💰 תעריף חניה: ${PARKING_PAY.blueRate} לשעה (כחול-לבן)`;
-  if (type === 'free') return '💰 תעריף חניה: חינם';
-  return `💰 תעריף חניה: מוגבל בזמן, עד ${PARKING_PAY.timedHours} שעות`;
+  if (type === 'blue') return `💰 תעריף חניה: ${PARKING_PAY.blueRate} לשעה (מחיר דמו) · כחול-לבן`;
+  if (type === 'free') return '💰 תעריף חניה: חינם (נתון דמו)';
+  return `💰 תעריף חניה: מוגבל בזמן, עד ${PARKING_PAY.timedHours} שעות (נתון דמו)`;
 }
 
 // ─── Leaflet overlays (user, spots, pango, future reports, route) ─
@@ -2123,9 +2130,9 @@ function updateLeafletOverlays() {
         radius: 8, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.95,
       });
       const typeName = p.type === 'blue' ? 'כחול-לבן' : 'חינם';
-      const price = p.type === 'blue' ? ` · ₪${p.price}/שעה` : '';
+      const price = p.type === 'blue' ? ` · ₪${p.price}/שעה (דמו)` : '';
       mk.bindTooltip(
-        `${p.taken ? '🔴 תפוסה · ' : ''}${typeName} · סיכוי ${p.prob}% פנוי · ${p.walk} דק' הליכה מהיעד${price}`,
+        `${p.taken ? '🔴 תפוסה · ' : ''}${typeName} · סיכוי ${p.prob}% פנוי (דמו) · ${p.walk} דק' הליכה מהיעד${price}`,
         { direction: 'top' }
       );
       mk.on('click', (e) => { L.DomEvent.stopPropagation(e); showParkTooltip(p); });
@@ -2202,7 +2209,7 @@ function renderSidePanel() {
           📍 ${s.name}
         </span>
         <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-          <span style="font-size:0.68rem;color:${color};font-weight:700">${s.predictedPct}%</span>
+          <span style="font-size:0.68rem;color:${color};font-weight:700">${s.predictedPct}% <span class="demo-tag">דמו</span></span>
           ${chanceBadgeHTML(chancePct)}
         </span>
       </div>
@@ -2242,7 +2249,7 @@ function renderStreetCard(idx, schedulePrompt) {
   document.getElementById('scLabel').innerHTML = label + `<br><span style="font-size:0.7rem;color:var(--muted)">זמינות חניה · ${getArrivalLabel()}</span>`;
   const scChanceBadge = document.getElementById('scChanceBadge');
   scChanceBadge.className = `chance-badge chance-${chanceLevel(chancePct)}`;
-  scChanceBadge.innerHTML = `<span>סיכוי למצוא חניה</span><strong>${chancePct}%</strong>`;
+  scChanceBadge.innerHTML = `<span>סיכוי לחניה, הערכת דמו</span><strong>${chancePct}%</strong>`;
   document.getElementById('scTariff').textContent = tariffLabel;
   // The same words as the new street panel (src/lib/home-street.js)
   const words = window.ParkWizHomeStreet;
@@ -2292,7 +2299,7 @@ function shareWaze() {
 function shareWhatsApp() {
   if (selectedStreetIdx === null) return;
   const name = window.ParkWizHomeStreet.streetTitle(STREETS_DEF[selectedStreetIdx].name);
-  const msg = `🅿️ ParkWiz, ${name}: ${getCurrentHourAvailabilityPct(selectedStreetIdx, 0)}% סיכוי למצוא חניה עכשיו. הערכה בהדגמה, לא הבטחה.`;
+  const msg = `🅿️ ParkWiz, ${name}: ${getCurrentHourAvailabilityPct(selectedStreetIdx, 0)}% סיכוי (הערכת דמו) למצוא חניה עכשיו. לא מדידה ולא הבטחה.`;
   window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -2442,14 +2449,40 @@ function normalizeSearch(text) {
     .trim();
 }
 
+// Nothing matched: say so under the box. The map and the typed text stay as they are.
+function showSearchNone() {
+  const box = document.getElementById('searchNone');
+  if (box) box.innerHTML = `<div class="search-none"><strong>לא נמצאו תוצאות</strong>בהדגמה יש רק ${TA_STREETS.length} רחובות בנתניה. נסו רק את שם הרחוב, למשל «הרצל».</div>`;
+}
+function hideSearchNone() {
+  const box = document.getElementById('searchNone');
+  if (box && box.firstChild) box.replaceChildren();
+}
+function onSearchKey(ev) {
+  if (ev.key === 'Enter' && !ev.isComposing) { hideSearchNone(); onSearch(ev.target.value); }
+  if (ev.key === 'Escape') hideSearchNone();
+}
+// It covers the filter buttons, so it leaves as soon as the driver turns to anything else.
+['pointerdown', 'focusin'].forEach((type) => {
+  document.addEventListener(type, (ev) => { if (!ev.target.closest('.search-wrap')) hideSearchNone(); });
+});
+
 function onSearch(val) {
   const ac = document.getElementById('autocomplete');
   const input = document.getElementById('searchInput');
   ac.replaceChildren();
   const q = normalizeSearch(val);
-  if (!q) { ac.classList.remove('open'); if (input) input.setAttribute('aria-expanded', 'false'); return; }
+  if (!q) { hideSearchNone(); ac.classList.remove('open'); if (input) input.setAttribute('aria-expanded', 'false'); return; }
   const matches = TA_STREETS.filter(s=>normalizeSearch(s).includes(q)).slice(0,5);
-  if (!matches.length) { ac.classList.remove('open'); if (input) input.setAttribute('aria-expanded', 'false'); return; }
+  if (!matches.length) {
+    // Written once, not on every letter, or a screen reader would repeat it.
+    const box = document.getElementById('searchNone');
+    if (box && !box.firstChild) showSearchNone();
+    ac.classList.remove('open');
+    if (input) input.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  hideSearchNone();
   matches.forEach(s => {
     const item = document.createElement('div');
     item.className = 'ac-item';
@@ -2906,7 +2939,7 @@ function showRecommended(targetIdx) {
     const c = availColor(s.avail);
     return `<div class="reco-item" onclick="selectStreet(${s.idx});closeReco()">
       <span class="reco-name">${i+1}. ${s.name}</span>
-      <span class="reco-pct" style="color:${c}">(${Math.round(s.avail)}%)</span>
+      <span class="reco-pct" style="color:${c}">${Math.round(s.avail)}% (דמו)</span>
       <span class="reco-walk">🚶 ${walkMinutes(target, s)} דק' ליעד</span>
     </div>`;
   }).join('');
@@ -3069,12 +3102,12 @@ function renderRoutePanel() {
     const dotStyle = p.taken ? 'background:var(--red)' :
       (p.type === 'blue' ? 'background:linear-gradient(90deg,#3b82f6 50%,#fff 50%)' : 'background:var(--green)');
     const typeName = p.type === 'blue' ? '🔵 כחול-לבן' : '🟢 חינם';
-    const priceTxt = p.type === 'blue' ? ` · ₪${p.price}/שעה` : '';
+    const priceTxt = p.type === 'blue' ? ` · ₪${p.price}/שעה (דמו)` : '';
     return `<div class="rp-item">
       <span class="rp-dot" style="${dotStyle}"></span>
       <span class="rp-info">
         <span class="rp-type">${p.taken ? '❌ נתפסה — ' : ''}${typeName}</span>
-        <div class="rp-meta">🚶 ${p.walk} דק' מהיעד · סיכוי ${p.prob}% פנוי${priceTxt}</div>
+        <div class="rp-meta">🚶 ${p.walk} דק' מהיעד · סיכוי ${p.prob}% פנוי (דמו)${priceTxt}</div>
       </span>
       ${p.taken ? '' : `<button class="rp-nav-btn" onclick="navToParking(${p.id})">נווט לכאן</button>`}
     </div>`;
@@ -3093,8 +3126,8 @@ function showParkTooltip(p) {
   const wrap = document.getElementById('mapWrap');
   const tt = document.getElementById('parkTooltip');
   const typeName = p.type === 'blue' ? 'כחול-לבן' : 'חינם';
-  const price = p.type === 'blue' ? ` · ₪${p.price}/שעה` : '';
-  tt.textContent = `${p.taken ? '🔴 תפוסה · ' : ''}${typeName} · סיכוי ${p.prob}% פנוי · ${p.walk} דק' הליכה מהיעד${price}`;
+  const price = p.type === 'blue' ? ` · ₪${p.price}/שעה (דמו)` : '';
+  tt.textContent = `${p.taken ? '🔴 תפוסה · ' : ''}${typeName} · סיכוי ${p.prob}% פנוי (דמו) · ${p.walk} דק' הליכה מהיעד${price}`;
   let left = p.x * wrap.offsetWidth - 85;
   let top = p.y * wrap.offsetHeight - 44;
   if (realMap) {

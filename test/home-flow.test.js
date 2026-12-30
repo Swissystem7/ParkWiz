@@ -39,8 +39,8 @@ test('a card shows one chance everywhere: number, kerb drawing and map tag', (t)
     assert.match(c.meta[1], /^[1-9]\d* דק׳ הליכה ליעד$/);
     assert.equal(c.free, Math.round(c.pct / 10));
     assert.equal(c.free + c.cars, 10);
-    assert.equal(env.$('tags').children[r].getAttribute('aria-label'), `${c.name}, הערכת סיכוי ${c.pct} אחוז`);
-    assert.equal(env.$('tags').children[r].textContent, c.pct + '%');
+    assert.equal(env.$('tags').children[r].getAttribute('aria-label'), `${c.name}, סיכוי ${c.pct} אחוז, הערכת דמו`);
+    assert.equal(env.$('tags').children[r].textContent, c.pct + '%דמו');
   }
 });
 
@@ -198,8 +198,8 @@ test('«אני עוזב» raises the chance of the street in front and says it s
   assert.deepEqual(env.win.PW_COMMUNITY_REPORTS, [was.street]);
   assert.equal(is.name, was.name, 'the same street stays in front after the list is sorted again');
   assert.equal(is.pct, was.pct + 9);
-  assert.equal(tag(env).textContent, is.pct + '%');
-  assert.equal(env.win.toast, `תודה! הסיכוי ב${was.name} עלה מ-${was.pct}% ל-${is.pct}%. הדיווח נרשם בדפדפן הזה בלבד (דמו).`);
+  assert.equal(tag(env).textContent, is.pct + '%דמו');
+  assert.equal(env.win.toast, `תודה! הערכת הדמו ל${was.name} עלתה מ-${was.pct}% ל-${is.pct}%. הדיווח נרשם בדפדפן הזה בלבד (דמו).`);
   assert.equal(env.$('cards').behavior, 'auto');
 });
 
