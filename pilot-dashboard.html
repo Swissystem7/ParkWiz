@@ -11,14 +11,14 @@
   :root{
     --bg:#f6f7f9; --panel:#ffffff; --ink:#111827; --muted:#6b7280;
     --line:#e5e7eb; --brand:#0e7490; --brand2:#0891b2;
-    --free:#16a34a; --occ:#dc2626; --accent:#0e7490;
+    --free:#16a34a; --occ:#dc2626; --accent:#0e7490; --on-brand:#ffffff;
     --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
   }
   @media (prefers-color-scheme:dark){
     :root{
       --bg:#0b0f14; --panel:#111820; --ink:#e5e7eb; --muted:#9aa4b2;
       --line:#1f2937; --brand:#22d3ee; --brand2:#67e8f9;
-      --free:#22c55e; --occ:#f87171; --accent:#22d3ee;
+      --free:#22c55e; --occ:#f87171; --accent:#22d3ee; --on-brand:#06232a;
       --shadow:0 1px 2px rgba(0,0,0,.4);
     }
   }
@@ -47,7 +47,7 @@
   .kpi.cur .n{color:var(--accent)}
   .tiles{display:flex; flex-wrap:wrap; gap:8px}
   .tile{width:34px; height:34px; border-radius:8px; border:1px solid var(--line);
-        display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; font-weight:600}
+        display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--on-brand); font-weight:600}
   .tile.free{background:var(--free)}
   .tile.occ{background:var(--occ)}
   .legend{display:flex; gap:16px; margin-top:12px; font-size:12.5px; color:var(--muted)}
@@ -59,7 +59,7 @@
     font:inherit; cursor:pointer; border:1px solid var(--line); background:var(--panel); color:var(--ink);
     padding:9px 16px; border-radius:10px; font-weight:600; font-size:13.5px; box-shadow:var(--shadow)
   }
-  button.primary{background:var(--brand); border-color:var(--brand); color:#fff}
+  button.primary{background:var(--brand); border-color:var(--brand); color:var(--on-brand)}
   button:hover{filter:brightness(1.03)}
   details.data{margin-top:8px}
   details.data summary{cursor:pointer; color:var(--muted); font-size:12.5px; list-style:none}
@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-<a class="skip-link" href="#tiles" style="position:absolute;top:-40px;right:8px;z-index:400;background:var(--brand);color:#fff;padding:8px 12px;border-radius:8px;font-weight:700;text-decoration:none">דלג לתוכן</a>
+<a class="skip-link" href="#tiles" style="position:absolute;top:-40px;right:8px;z-index:400;background:var(--brand);color:var(--on-brand);padding:8px 12px;border-radius:8px;font-weight:700;text-decoration:none">דלג לתוכן</a>
 <style>.skip-link:focus{top:8px}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .banner{background:#fffbeb;border:1px solid #f59e0b;color:#92400e;border-radius:12px;padding:10px 14px;font-size:.86rem;margin-bottom:16px}</style>
 <div id="pwSurfaceNav" data-active="dash"></div>
