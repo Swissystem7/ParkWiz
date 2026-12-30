@@ -158,11 +158,11 @@ test('normalizeDetections bbox must be an array, and then wins over direct coord
     VO.normalizeDetections([strings], { frameWidth: 640, frameHeight: 360 }),
     [{ x: 0.25, y: 0.5, w: 0.125, h: 1 / 6, cls: 'car', score: 0.91 }],
   );
-  // Pixels left of the frame clamp to 0; pixels past the right edge truncate.
+  // Pixels outside the frame are cut off on every side: 64 of 128 stay visible.
   const left = { bbox: [-64, 0, 128, 180], class: 'car', score: 0.9 };
   assert.deepEqual(
     VO.normalizeDetections([left], { frameWidth: 640, frameHeight: 360 }),
-    [{ x: 0, y: 0, w: 0.2, h: 0.5, cls: 'car', score: 0.9 }],
+    [{ x: 0, y: 0, w: 0.1, h: 0.5, cls: 'car', score: 0.9 }],
   );
   const right = { bbox: [480, 0, 320, 180], class: 'car', score: 0.9 };
   assert.deepEqual(
@@ -172,8 +172,10 @@ test('normalizeDetections bbox must be an array, and then wins over direct coord
 });
 
 test('normalizeDetections clamps direct boxes and drops degenerate sizes', () => {
-  const origin = { x: 0, y: 0, w: 0.25, h: 0.25, cls: 'car', score: 0.9 };
-  assert.deepEqual(VO.normalizeDetections([boxIn({ x: -0.5, y: -0.5, score: 0.9 })]), [origin]);
+  const origin = { x: 0, y: 0, w: 0.125, h: 0.125, cls: 'car', score: 0.9 };
+  assert.deepEqual(VO.normalizeDetections([boxIn({ x: -0.125, y: -0.125, score: 0.9 })]), [origin]);
+  // Entirely left of and above the frame: nothing is visible.
+  assert.deepEqual(VO.normalizeDetections([boxIn({ x: -0.5, y: -0.5, score: 0.9 })]), []);
   // Width past the right frame edge truncates to what remains: 1 - 0.75.
   const clipped = { x: 0.75, y: 0.25, w: 0.25, h: 0.25, cls: 'car', score: 0.9 };
   assert.deepEqual(VO.normalizeDetections([boxIn({ x: 0.75, w: 0.5, score: 0.9 })]), [clipped]);
@@ -272,11 +274,12 @@ test('boxSpotScore clamps the spot rectangle before scoring', () => {
   const wideSpot = { x: 0.75, y: 0.25, w: 0.5, h: 0.25 };
   const insideWide = { x: 0.8125, y: 0.3125, w: 0.125, h: 0.125 };
   assert.equal(VO.boxSpotScore(insideWide, wideSpot), 1);
-  // Negative spot x clamps to 0, so a box at [0.375, 0.5] sits fully inside
-  // the clamped [0, 0.5] even though the raw spot ended at 0.25.
+  // A spot drawn past the left edge keeps its visible part [0, 0.25], so a box
+  // at [0.375, 0.5] is outside it and one at [0.125, 0.25] is inside.
   const negativeSpot = { x: -0.25, y: 0.25, w: 0.5, h: 0.25 };
   const rightBox = { x: 0.375, y: 0.25, w: 0.125, h: 0.25 };
-  assert.equal(VO.boxSpotScore(rightBox, negativeSpot), 1);
+  assert.equal(VO.boxSpotScore(rightBox, negativeSpot), 0);
+  assert.equal(VO.boxSpotScore({ x: 0.125, y: 0.25, w: 0.125, h: 0.25 }, negativeSpot), 1);
   // String spot fields coerce through clamp01 like numbers do.
   const stringSpot = { x: '0.25', y: '0.25', w: '0.25', h: '0.25' };
   assert.equal(VO.boxSpotScore(FULL_BOX, stringSpot), 1);
