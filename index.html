@@ -2892,7 +2892,12 @@ function walkMinutes(target, s) {
 
 function showRecommended(targetIdx) {
   const target = targetIdx !== null ? STREETS_DEF[targetIdx] : null;
-  const top3 = STREETS_DEF.map((s,i)=>({...s, idx:i}))
+  // Rank and display by the same time-aware percentage the map markers and the
+  // side panel show (getCurrentHourAvailabilityPct defaults to the selected
+  // arrival offset). The raw STREETS_DEF.avail is the static "now" base value,
+  // so the recommendations contradicted every other number on screen after the
+  // user picked a future arrival time.
+  const top3 = STREETS_DEF.map((s,i)=>({...s, idx:i, avail: getCurrentHourAvailabilityPct(i)}))
     .filter(s => activeFilters[s.type])
     .sort((a,b)=>b.avail-a.avail)
     .slice(0,3);
