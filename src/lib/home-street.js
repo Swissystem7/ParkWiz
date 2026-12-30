@@ -45,9 +45,9 @@
     const best = bestHours(curve);
     if (!best) return 'אותו סיכוי בכל שעות היממה.';
     const start = clock(curve[best.from].hour), end = clock(curve[best.to].hour + 1);
-    if (!best.to) return `הכי קל עכשיו, סיכוי של ${best.pct}%`; // a fresh report, not an hour
-    if (!best.from) return `הכי קל עכשיו ועד ${end}, סיכוי של ${best.pct}%`;
-    return `הכי קל בין ${start} ל-${end}, סיכוי של ${best.pct}%`;
+    if (!best.to) return `הכי קל עכשיו, סיכוי של ${best.pct}% (הערכת דמו)`; // a fresh report, not an hour
+    if (!best.from) return `הכי קל עכשיו ועד ${end}, סיכוי של ${best.pct}% (הערכת דמו)`;
+    return `הכי קל בין ${start} ל-${end}, סיכוי של ${best.pct}% (הערכת דמו)`;
   }
 
   // Same limits as the colours of the full map: 70 and up is easy, under 30 is hard.
@@ -58,9 +58,9 @@
   }
 
   function payWords(type, pay) {
-    if (type === 'blue') return ['כחול-לבן, בתשלום', `${pay.blueRate} לשעה, לפי נתוני ההדגמה. באילו שעות משלמים כתוב בשלט ברחוב.`];
-    if (type === 'free') return ['חינם', 'לא משלמים, לפי נתוני ההדגמה. ייתכנו קטעים עם סימון אחר, והשלט ברחוב קובע.'];
-    if (type === 'timed') return ['מוגבל בזמן', `עד ${pay.timedHours} שעות, לפי נתוני ההדגמה. כמה זמן מותר ואם משלמים כתוב בשלט ברחוב.`];
+    if (type === 'blue') return ['כחול-לבן, בתשלום', `${pay.blueRate} לשעה (מחיר דמו). באילו שעות משלמים כתוב בשלט ברחוב.`];
+    if (type === 'free') return ['חינם', 'לא משלמים (נתון דמו). ייתכנו קטעים עם סימון אחר, והשלט ברחוב קובע.'];
+    if (type === 'timed') return ['מוגבל בזמן', `עד ${pay.timedHours} שעות (נתון דמו). כמה זמן מותר ואם משלמים כתוב בשלט ברחוב.`];
     return ['סוג החניה לא ידוע', 'השלט ברחוב קובע.'];
   }
 
@@ -83,7 +83,7 @@
     const signed = (n) => (n > 0 ? '+' : '\u2212') + Math.abs(n);
     const reports = total - clampPct(base + delta);
     return [
-      ['בדרך כלל ברחוב הזה', base + '%'],
+      ['בדרך כלל ברחוב הזה (נתון דמו)', base + '%'],
       delta ? [time, signed(delta)] : ['השעה', 'בלי שינוי'],
       ['דיווחי נהגים', reports ? signed(reports) : 'אין'],
     ];
@@ -148,13 +148,13 @@
       $('stW').textContent = chanceWords(pct);
       drawDay(t.k);
       $('stR').value = t.k;
-      $('stR').setAttribute('aria-valuetext', `${t.label}, סיכוי ${pct} אחוז`);
+      $('stR').setAttribute('aria-valuetext', `${t.label}, סיכוי ${pct} אחוז, הערכת דמו`);
       $('stB').textContent = bestWords(curve);
       $('stPay').textContent = payTitle;
       $('stPayW').textContent = payText;
       $('stWalk').textContent = `${o.walk(at)} דק׳ הליכה אל ${o.dest().name}`;
       $('stRep').textContent = reportWords(app.reports(s.idx));
-      $('stWhyT').textContent = `למה ${pct}%?`;
+      $('stWhyT').textContent = `למה הערכת הדמו היא ${pct}%?`;
       $('stWhy').innerHTML = whyRows(why, pct).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
       $('stSure').textContent = sureWords(why.confidence);
       const lot = Math.min(...data.lots.map((p) => o.minutesTo(s.pts, p)));

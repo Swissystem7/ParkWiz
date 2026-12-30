@@ -37,10 +37,10 @@ test('the day starts now and then moves from one round hour to the next', () => 
 test('the easiest hours are one stretch, said the way people say hours', () => {
   const noon = hours([50, 60, 60, 60, 40, 60]);
   assert.deepEqual(S.bestHours(noon), { from: 1, to: 3, pct: 60 });
-  assert.equal(S.bestWords(noon), 'הכי קל בין 12:00 ל-15:00, סיכוי של 60%');
-  assert.equal(S.bestWords(hours([70, 70, 50])), 'הכי קל עכשיו ועד 13:00, סיכוי של 70%');
-  assert.equal(S.bestWords(hours([80, 70, 70])), 'הכי קל עכשיו, סיכוי של 80%');
-  assert.equal(S.bestWords(hours([...Array(12).fill(5), 9])), 'הכי קל בין 23:00 ל-00:00, סיכוי של 9%');
+  assert.equal(S.bestWords(noon), 'הכי קל בין 12:00 ל-15:00, סיכוי של 60% (הערכת דמו)');
+  assert.equal(S.bestWords(hours([70, 70, 50])), 'הכי קל עכשיו ועד 13:00, סיכוי של 70% (הערכת דמו)');
+  assert.equal(S.bestWords(hours([80, 70, 70])), 'הכי קל עכשיו, סיכוי של 80% (הערכת דמו)');
+  assert.equal(S.bestWords(hours([...Array(12).fill(5), 9])), 'הכי קל בין 23:00 ל-00:00, סיכוי של 9% (הערכת דמו)');
   assert.equal(S.bestHours(hours([50, 50])), null);
   assert.equal(S.bestWords(hours([50, 50])), 'אותו סיכוי בכל שעות היממה.');
 });
@@ -52,7 +52,7 @@ test('chance, payment, reports and certainty in plain words', () => {
   assert.match(S.chanceWords(29), /סיכוי נמוך.*רחוב אחר/);
 
   const pay = { blueRate: '₪6.20', timedHours: 3 };
-  assert.match(S.payWords('blue', pay).join(' '), /בתשלום.*₪6\.20 לשעה/);
+  assert.match(S.payWords('blue', pay).join(' '), /בתשלום.*₪6\.20 לשעה \(מחיר דמו\)/);
   assert.match(S.payWords('free', pay).join(' '), /חינם.*לא משלמים/);
   assert.match(S.payWords('timed', pay).join(' '), /מוגבל בזמן.*עד 3 שעות/);
   assert.match(S.payWords('permit', pay).join(' '), /לא ידוע/, 'no invented rule');
@@ -70,7 +70,7 @@ test('chance, payment, reports and certainty in plain words', () => {
 });
 
 test('the reasons add up to the chance on the screen', () => {
-  assert.deepEqual(S.whyRows({ base: 62, time: 'ערב אמצע שבוע', delta: -20 }, 42), [['בדרך כלל ברחוב הזה', '62%'], ['ערב אמצע שבוע', '−20'], ['דיווחי נהגים', 'אין']]);
+  assert.deepEqual(S.whyRows({ base: 62, time: 'ערב אמצע שבוע', delta: -20 }, 42), [['בדרך כלל ברחוב הזה (נתון דמו)', '62%'], ['ערב אמצע שבוע', '−20'], ['דיווחי נהגים', 'אין']]);
   assert.deepEqual(S.whyRows({ base: 62, time: 'ללא התאמת שעה/יום', delta: 0 }, 75).slice(1), [['השעה', 'בלי שינוי'], ['דיווחי נהגים', '+13']]);
   assert.deepEqual(S.whyRows({ base: 18, time: 'ערב אמצע שבוע', delta: -20 }, 0)[2], ['דיווחי נהגים', 'אין'], 'a chance that stops at zero is not a report');
 });
@@ -96,11 +96,11 @@ test('a card opens its street over the map, with the same chance, and everything
   assert.match(env.$('stK').getAttribute('aria-label'), new RegExp(`^איור: ${card.free} מתוך 10`));
   assert.match(env.$('stK').getAttribute('class'), /pwh-k-blue/);
   assert.equal(text(env, 'stPay'), card.meta[0]);
-  assert.match(text(env, 'stPayW'), /₪6\.20 לשעה/);
+  assert.match(text(env, 'stPayW'), /₪6\.20 לשעה \(מחיר דמו\)/);
   assert.equal(text(env, 'stWalk'), '6 דק׳ הליכה אל עיריית נתניה');
   assert.equal(text(env, 'stRep'), 'אין דיווחים מהשעתיים האחרונות');
-  assert.equal(text(env, 'stWhyT'), 'למה 62%?');
-  assert.deepEqual(env.$('stWhy').children.map((r) => r.textContent), ['בדרך כלל ברחוב הזה62%', 'השעהבלי שינוי', 'דיווחי נהגיםאין']);
+  assert.equal(text(env, 'stWhyT'), 'למה הערכת הדמו היא 62%?');
+  assert.deepEqual(env.$('stWhy').children.map((r) => r.textContent), ['בדרך כלל ברחוב הזה (נתון דמו)62%', 'השעהבלי שינוי', 'דיווחי נהגיםאין']);
   assert.match(text(env, 'stSure'), /נמוכה/);
   assert.match(text(env, 'stLot'), /^הקרוב לרחוב: [1-9]\d* דק׳ הליכה\. מיקום בלבד, בלי תפוסה$/);
   assert.equal(env.$('stGo').getAttribute('href'), card.waze);
@@ -114,13 +114,13 @@ test('the day is drawn from the app\'s own model, and every hour can be read', (
   const fill = (color) => bars().flatMap((b, i) => (b.getAttribute('fill') === color ? [i] : []));
   assert.deepEqual(fill('#ffc90a'), [0], 'now');
   assert.deepEqual(fill('#fff'), [12, 13, 14, 15, 16, 17, 18], '23:00 to 06:00');
-  assert.equal(text(env, 'stB'), 'הכי קל בין 23:00 ל-06:00, סיכוי של 74%');
+  assert.equal(text(env, 'stB'), 'הכי קל בין 23:00 ל-06:00, סיכוי של 74% (הערכת דמו)');
   assert.deepEqual(env.$('stM').children.map((s) => s.textContent), ['עכשיו', '18', '00מחר', '06']);
 
   slide(env, 7);
   assert.deepEqual([text(env, 'stT'), text(env, 'stP'), kerb(env)], ['היום ב-18:00', '42', 4]);
-  assert.equal(env.$('stR').getAttribute('aria-valuetext'), 'היום ב-18:00, סיכוי 42 אחוז');
-  assert.equal(text(env, 'stWhyT'), 'למה 42%?');
+  assert.equal(env.$('stR').getAttribute('aria-valuetext'), 'היום ב-18:00, סיכוי 42 אחוז, הערכת דמו');
+  assert.equal(text(env, 'stWhyT'), 'למה הערכת הדמו היא 42%?');
   assert.deepEqual(env.$('stWhy').children[1].children.map((c) => c.textContent), ['ערב אמצע שבוע', '−20']);
   assert.match(text(env, 'stW'), /בינוני/);
   slide(env, 14);
@@ -259,7 +259,7 @@ test('«אני עוזב» from the panel: the report counts at once and shows in
   assert.equal(text(env, 'stRep'), 'דיווח אחד על מקום שהתפנה, לפני פחות מדקה');
   assert.equal(env.$('stWhy').children[2].textContent, `דיווחי נהגים+${pct - 62}`);
   assert.match(env.win.toast, /בדפדפן הזה בלבד \(דמו\)/);
-  assert.equal(text(env, 'stB'), `הכי קל עכשיו, סיכוי של ${pct}%`);
+  assert.equal(text(env, 'stB'), `הכי קל עכשיו, סיכוי של ${pct}% (הערכת דמו)`);
   t.mock.timers.tick(5 * 60000);
   assert.match(text(env, 'stRep'), /לפני [45] דקות$/, 'an open panel keeps up with the clock');
   assert.ok(Number(text(env, 'stP')) < pct, 'and the report fades');
