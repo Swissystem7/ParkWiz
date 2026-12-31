@@ -4,6 +4,8 @@
 
 מסמך האמת המלא: `docs/tools-structure.md` בריפו `Swissystem7/swissystem7.github.io`.
 
+לפני שמתקנים תקלה חוזרת — קרא `.claude/skills/recurring-faults/SKILL.md`.
+
 ## מי הבעלים של מה
 - **Instinct** — ניהול התור, אימות מול החפץ, מיזוג, דיווח לבעלים.
 - **Codex** — סקירת קוד מעמיקה והרצת בדיקות על ענף נתון.
