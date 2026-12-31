@@ -38,9 +38,18 @@
     return isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
   }
 
+  // Length left inside the frame. A detector reports a car cut off by the left or
+  // top edge with a negative origin; the hidden part has to come off the length,
+  // or the box slides inward and claims the bay next to the car.
+  function visible(start, len) {
+    const s = Number(start);
+    const hidden = isFinite(s) ? Math.min(0, s) : 0;
+    return Math.min(1 - clamp01(start), clamp01(Number(len) + hidden));
+  }
+
   function rect(o) {
-    const x = clamp01(o && o.x), y = clamp01(o && o.y);
-    return { x, y, w: Math.min(1 - x, clamp01(o && o.w)), h: Math.min(1 - y, clamp01(o && o.h)) };
+    const r = o || {};
+    return { x: clamp01(r.x), y: clamp01(r.y), w: visible(r.x, r.w), h: visible(r.y, r.h) };
   }
 
   // COCO-SSD reports pixel boxes against the frame it was given. Spots are
