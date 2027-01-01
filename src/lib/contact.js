@@ -16,7 +16,7 @@
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   // ← the one value (email, phone or https link). '' falls back to the GitHub form.
-  const CONTACT = 'https://docs.google.com/forms/d/e/1FAIpQLSdT8YduNx-VWKM3bWGUJdiSj4Sw9D-EA6R6c-oYVYCQmOVXxQ/viewform?usp=pp_url&entry.368039752=ParkWiz';
+  const CONTACT = 'https://docs.google.com/forms/d/e/1FAIpQLSelVq7RR2cvFw06kFtNe7pUvoGRJqYlQ6C0TjcxQQQxOmAgNg/viewform?usp=pp_url&hl=iw&entry.1082034994=ParkWiz';
 
   const REPO = 'https://github.com/Swissystem7/ParkWiz';
 

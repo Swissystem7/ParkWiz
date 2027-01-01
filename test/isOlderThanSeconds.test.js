@@ -35,3 +35,35 @@ test("zero, negative, and non-finite age limits are stale", () => {
 test("the default now value uses Date.now()", () => {
 	assert.equal(isOlderThanSeconds(Date.now() - 1_000, 60), false);
 });
+
+test("a timestamp 59,999 milliseconds old is fresh", () => {
+	assert.equal(isOlderThanSeconds(now - 59_999, 60, now), false);
+});
+
+test("a timestamp 60,000 milliseconds old is fresh", () => {
+	assert.equal(isOlderThanSeconds(now - 60_000, 60, now), false);
+});
+
+test("a timestamp 60,001 milliseconds old is stale", () => {
+	assert.equal(isOlderThanSeconds(now - 60_001, 60, now), true);
+});
+
+test("a timestamp equal to now is fresh", () => {
+	assert.equal(isOlderThanSeconds(now, 60, now), false);
+});
+
+test("an undefined timestamp is stale", () => {
+	assert.equal(isOlderThanSeconds(undefined, 60, now), true);
+});
+
+test("a null timestamp is stale", () => {
+	assert.equal(isOlderThanSeconds(null, 60, now), true);
+});
+
+test("a NaN timestamp is stale", () => {
+	assert.equal(isOlderThanSeconds(Number.NaN, 60, now), true);
+});
+
+test("a string timestamp is stale", () => {
+	assert.equal(isOlderThanSeconds("1700000000000", 60, now), true);
+});

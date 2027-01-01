@@ -13,15 +13,13 @@
  *  - Foreign car takeover detection & automatic alternative spot assignment.
  *  - KPI tracking: Success rate (%) and average search time (seconds).
  */
-(function (root, factory) {
+((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
   }
   root.ParkWizLiveAssign = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  'use strict';
-
+})(typeof globalThis !== 'undefined' ? globalThis : this, () => {
   const TIMEOUT_SECONDS = 8;
   const DEFAULT_DRIVER_SPEED = 5; // meters per second (~18 km/h in parking lot)
 
@@ -363,7 +361,7 @@
    */
   function confirmAssignment(state, spotId) {
     const assignment = state.activeAssignments[spotId];
-    if (!assignment || assignment.status !== 'pending_confirmation') return false;
+    if (assignment?.status !== 'pending_confirmation') return false;
 
     const spot = state.spots.find(s => s.id === spotId);
     const driver = state.drivers.find(d => d.id === assignment.driverId);
@@ -396,7 +394,7 @@
    */
   function handleTimeout(state, spotId) {
     const assignment = state.activeAssignments[spotId];
-    if (!assignment || assignment.status !== 'pending_confirmation') return null;
+    if (assignment?.status !== 'pending_confirmation') return null;
 
     const spot = state.spots.find(s => s.id === spotId);
     const oldDriver = state.drivers.find(d => d.id === assignment.driverId);

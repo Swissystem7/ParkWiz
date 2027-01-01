@@ -383,13 +383,8 @@
   }
 
   function computeEstimates(items, mode, scene) {
-    if (mode === 'legacy') {
-      return computeEstimatesLegacy(items, heu);
-    }
-    if (mode === 'normalized') {
-      return computeEstimatesNormalized(items, heu, scene.lighting);
-    }
-    return computeEstimatesDefault(items, heu, scene.lighting);
+    const modeFn = { legacy: computeEstimatesLegacy, normalized: computeEstimatesNormalized }[mode];
+    return modeFn ? modeFn(items, heu, scene.lighting) : computeEstimatesDefault(items, heu, scene.lighting);
   }
 
   function spotItemStats(spot, useSamples, heuImpl) {
@@ -433,7 +428,7 @@
       }
       n += counts.n;
       agree += counts.agree;
-      const key = typeof s.lighting === 'string' && s.lighting ? s.lighting : 'day';
+      const key = s.lighting && typeof s.lighting === 'string' ? s.lighting : 'day';
       if (!byLighting[key]) byLighting[key] = { n: 0, agree: 0, rate: null };
       byLighting[key].n += counts.n;
       byLighting[key].agree += counts.agree;

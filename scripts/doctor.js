@@ -5,11 +5,17 @@ const { spawnSync } = require('node:child_process');
 
 const STEPS = ['test', 'knip', 'size', 'check:html', 'check:a11y-static'];
 
+// Run npm via process.execPath and process.env.npm_execpath when npm sets it,
+// so no shell is needed on any platform. Fall back to plain npm otherwise.
+const npmCli = process.env.npm_execpath;
+const npmCommand = npmCli ? process.execPath : 'npm';
+const npmPrefixArgs = npmCli ? [npmCli] : [];
+
 const results = [];
 for (const step of STEPS) {
   console.log('\n=== doctor: npm run ' + step + ' ===');
   const started = Date.now();
-  const r = spawnSync('npm', ['run', '--silent', step], { stdio: 'inherit', shell: process.platform === 'win32' });
+  const r = spawnSync(npmCommand, [...npmPrefixArgs, 'run', '--silent', step], { stdio: 'inherit' });
   results.push({ step, ok: r.status === 0, seconds: ((Date.now() - started) / 1000).toFixed(1) });
 }
 console.log('\n=== doctor summary ===');

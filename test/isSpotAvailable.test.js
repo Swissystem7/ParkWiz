@@ -170,3 +170,39 @@ test("does not mutate the input spot object", () => {
 
 	assert.strictEqual(isSpotAvailable(frozen, 60, FIXED_NOW), true);
 });
+
+test("returns true for a free spot that is 59,999 milliseconds old", () => {
+	const spot = {
+		id: "spot-1",
+		status: "free",
+		ts: FIXED_NOW - 59_999,
+	};
+	assert.strictEqual(isSpotAvailable(spot, undefined, FIXED_NOW), true);
+});
+
+test("returns true for a free spot that is 60,000 milliseconds old", () => {
+	const spot = {
+		id: "spot-1",
+		status: "free",
+		ts: FIXED_NOW - 60_000,
+	};
+	assert.strictEqual(isSpotAvailable(spot, undefined, FIXED_NOW), true);
+});
+
+test("returns false for a free spot that is 60,001 milliseconds old", () => {
+	const spot = {
+		id: "spot-1",
+		status: "free",
+		ts: FIXED_NOW - 60_001,
+	};
+	assert.strictEqual(isSpotAvailable(spot, undefined, FIXED_NOW), false);
+});
+
+test("returns false for a free spot with a future timestamp", () => {
+	const spot = {
+		id: "spot-1",
+		status: "free",
+		ts: FIXED_NOW + 1,
+	};
+	assert.strictEqual(isSpotAvailable(spot, undefined, FIXED_NOW), false);
+});

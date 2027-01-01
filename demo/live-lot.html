@@ -7,6 +7,10 @@
 <link rel="icon" href="../icon.svg">
 <link rel="stylesheet" href="../src/ui/tokens.css">
 <script src="../src/lib/theme.js"></script>
+<script src="../src/lib/live-lot-view.js"></script>
+<script src="../server/store.js"></script>
+<script src="../server/app.js"></script>
+<script src="../src/lib/live-lot-local.js"></script>
 <style>
   :root {
     --bg: var(--pw-bg);
@@ -298,6 +302,30 @@
     .spot.claim-me { background: var(--pw-brand); color: var(--pw-on-brand); border-color: var(--pw-brand); box-shadow: 0 0 0 3px var(--pw-surface), 0 0 0 5px var(--pw-brand); }
     .spot.claim-other { background: var(--pw-attn-soft); color: var(--pw-attn); border-color: var(--pw-attn); }
     .role-chip, .user-badge { border-radius: 15px; min-height: 30px; display: inline-flex; align-items: center; }
+
+    /* design/live-lot.html: KPI row, card header with an all / free / taken
+       filter, and bay tiles that show the id, a status tag and the action. */
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+    .kpi { background: var(--pw-surface-2); border-radius: var(--pw-radius-md); padding: 12px 14px; border-inline-start: 4px solid var(--pw-line); }
+    .kpi-free { border-inline-start-color: var(--pw-free); }
+    .kpi-occ { border-inline-start-color: var(--pw-taken); }
+    .kpi-rate { border-inline-start-color: var(--pw-brand); }
+    .kpi-lbl { font-size: var(--pw-fs-small); color: var(--muted); font-weight: 600; }
+    .kpi-val { font-family: var(--pw-font-num); font-variant-numeric: tabular-nums; font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+    .kpi-free .kpi-val { color: var(--pw-free); }
+    .kpi-rate .kpi-val { color: var(--pw-brand); }
+    .kpi-sub { font-size: var(--pw-fs-caption); color: var(--muted); }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .card-hdr h2 { margin: 0; }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; border: 0; margin: 0; padding: 0; min-width: 0; }
+    .filter-btn[aria-pressed="true"] { background: var(--pw-brand); border-color: var(--pw-brand); color: var(--pw-on-brand); }
+    .spot { justify-content: flex-start; }
+    .spot button { margin-top: auto; }
+    .spot-id { font-family: var(--pw-font-num); font-weight: 800; font-size: 1rem; }
+    .spot-tag { font-size: var(--pw-fs-caption); font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--pw-chip); }
+    .spot.claim-me .spot-tag { background: rgba(255, 255, 255, .18); }
+    .grid-empty { grid-column: 1 / -1; }
+    @media (prefers-reduced-motion: reduce) { .spot:hover { transform: none; } .alert { animation: none; } }
 </style>
 </head>
 <body>
@@ -308,7 +336,7 @@
         ParkWiz
         <span class="brand-badge">Multi-User</span>
       </a>
-      <span class="live-pill"><span class="pulse-dot"></span> שרת חי</span>
+      <span class="live-pill"><span class="pulse-dot"></span> <span id="mode">הדגמה בדפדפן</span></span>
     </div>
     <div style="display:flex;align-items:center;gap:10px">
       <a href="../index.html" style="color:var(--brand);font-size:13px;text-decoration:none">← חזרה לדף הראשי</a>
@@ -316,7 +344,7 @@
     </div>
   </header>
 
-  <p class="banner">חניון משותף: כמה משתמשים רואים את אותו חניון דרך השרת (<code>node server/node.js</code>). כל לשונית היא משתמש נפרד. התפוסה מדווחת ע״י מנהל החניון — לא ממצלמה חיה. אין סיסמאות: זו הדגמת סשן, לא חשבון מאובטח.</p>
+  <p class="banner"><span id="modeNote">חניון משותף, הדגמה בלי שרת: כל לשונית בדפדפן הזה היא משתמש נפרד, והכול נשמר רק במכשיר הזה. היכנסו כאן כמנהל חניון, פתחו לשונית שנייה כנהג, ותראו מקום שמתפנה מופיע אצלו.</span> התפוסה מדווחת ע״י מנהל החניון, לא ממצלמה חיה. אין סיסמאות: זו הדגמת סשן, לא חשבון מאובטח.</p>
 
   <section id="login" class="card">
     <h2>כניסה למערכת</h2>
@@ -326,9 +354,9 @@
         <option value="driver">נהג</option>
         <option value="manager">מנהל חניון</option>
       </select>
-      <button id="go" type="button" class="primary">כניסה</button>
+      <button id="go" type="button" class="primary" disabled>כניסה</button>
     </div>
-    <p class="muted" id="health">בודק שרת…</p>
+    <p class="muted" id="health" role="status">בודק חיבור…</p>
   </section>
 
   <section id="main" class="card" hidden>
@@ -353,31 +381,62 @@
       <select id="lots"></select>
     </label>
 
+    <section class="kpis" aria-label="מדדי תפוסה">
+      <div class="kpi kpi-free">
+        <div class="kpi-lbl">מקומות פנויים</div>
+        <div class="kpi-val" id="kpiFree">0</div>
+        <div class="kpi-sub" id="kpiFreeSub">מתוך 0 מקומות</div>
+      </div>
+      <div class="kpi kpi-occ">
+        <div class="kpi-lbl">מקומות תפוסים</div>
+        <div class="kpi-val" id="kpiOcc">0</div>
+        <div class="kpi-sub" id="kpiOccSub">0 נהגים בדרך</div>
+      </div>
+      <div class="kpi kpi-rate">
+        <div class="kpi-lbl">אחוז תפוסה</div>
+        <div class="kpi-val" id="kpiRate">0%</div>
+        <div class="kpi-sub">לפי דיווח מנהל החניון</div>
+      </div>
+    </section>
+
     <div id="alerts" aria-live="polite"></div>
+    <div class="card-hdr">
+      <h2>מקומות בחניון</h2>
+      <fieldset class="filter-group" aria-label="סינון מקומות">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">הכל (<span id="cntAll">0</span>)</button>
+        <button type="button" class="filter-btn" data-filter="free" aria-pressed="false">פנויים (<span id="cntFree">0</span>)</button>
+        <button type="button" class="filter-btn" data-filter="occ" aria-pressed="false">תפוסים (<span id="cntOcc">0</span>)</button>
+      </fieldset>
+    </div>
     <div class="grid" id="grid"></div>
     <p class="muted" id="status" style="margin-top:14px"></p>
   </section>
 </div>
 
 <script>
-(function () {
-  const $ = (id) => document.getElementById(id);
+(() => {
+  const byId = (id) => document.getElementById(id);
   const roleHe = { driver: 'נהג', manager: 'מנהל חניון' };
+  const viewLib = window.ParkWizLiveLotView;
+  let filter = 'all';
   let session = JSON.parse(sessionStorage.getItem('parkwiz-session') || 'null');
   let lotId = '';
   let since = -1;
   let view = null;
   const els = {
-    main: $('main'), login: $('login'), alerts: $('alerts'), grid: $('grid'),
-    status: $('status'), lots: $('lots'), who: $('who'), managerTools: $('managerTools'),
-    health: $('health'), name: $('name'), role: $('role'), spotCount: $('spotCount'),
-    lotName: $('lotName'), go: $('go'), logout: $('logout'), createLot: $('createLot'),
+    main: byId('main'), login: byId('login'), alerts: byId('alerts'), grid: byId('grid'),
+    status: byId('status'), lots: byId('lots'), who: byId('who'), managerTools: byId('managerTools'),
+    health: byId('health'), name: byId('name'), role: byId('role'), spotCount: byId('spotCount'),
+    lotName: byId('lotName'), go: byId('go'), logout: byId('logout'), createLot: byId('createLot'),
   };
 
+  // The shared server when one answers, otherwise the same code in this browser.
+  let send = (path, init) => fetch(path, init);
+
   async function api(method, path, body) {
-    const response = await fetch(path, {
+    const response = await send(path, {
       method,
-      headers: Object.assign({ 'content-type': 'application/json' }, session ? { authorization: 'Bearer ' + session.token } : {}),
+      headers: Object.assign({ 'content-type': 'application/json' }, session ? { authorization: `Bearer ${session.token}` } : {}),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
@@ -398,15 +457,43 @@
     while (els.alerts.children.length > 3) els.alerts.lastChild.remove();
   }
 
+  function renderSummary(spots) {
+    const sum = viewLib.summarize(spots);
+    byId('kpiFree').textContent = sum.free;
+    byId('kpiFreeSub').textContent = `מתוך ${sum.total} מקומות`;
+    byId('kpiOcc').textContent = sum.occupied;
+    byId('kpiOccSub').textContent = `${sum.enRoute} נהגים בדרך`;
+    byId('kpiRate').textContent = `${sum.rate}%`;
+    byId('cntAll').textContent = sum.total;
+    byId('cntFree').textContent = sum.free;
+    byId('cntOcc').textContent = sum.occupied;
+  }
+
   function render() {
+    // Polling re-renders every 2s; keep keyboard focus on the same bay's button.
+    const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.spot : undefined;
     els.grid.textContent = '';
     if (!view) return;
-    for (const s of view.spots) {
+    renderSummary(view.spots);
+    const shown = view.spots.filter((s) => viewLib.matchesFilter(s, filter));
+    if (!shown.length) {
+      const empty = Object.assign(document.createElement('p'), { className: 'pw-empty grid-empty' });
+      empty.textContent = view.spots.length ? 'אין מקומות שמתאימים לסינון' : 'אין עדיין מקומות בחניון הזה';
+      els.grid.appendChild(empty);
+    }
+    for (const s of shown) {
+      const sv = viewLib.spotView(s);
       const div = document.createElement('div');
-      div.className = 'spot ' + (s.occupied ? 'occupied' : 'free') + (s.claim ? ' claim-' + s.claim : '');
-      const label = s.occupied ? 'תפוס' : s.claim === 'me' ? 'שמור לך' : s.claim === 'other' ? 'נהג בדרך' : 'פנוי';
-      div.innerText = s.id + '\n' + label + '\n';
+      div.className = sv.cls;
+      div.setAttribute('role', 'group');
+      div.setAttribute('aria-label', sv.ariaLabel);
+      div.append(
+        Object.assign(document.createElement('span'), { className: 'spot-id', textContent: sv.id }),
+        Object.assign(document.createElement('span'), { className: 'spot-tag', textContent: sv.label }),
+      );
       const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.spot = sv.id;
       const path = `/api/lots/${lotId}/spots/${encodeURIComponent(s.id)}`;
       if (session.user.role === 'manager' && view.mine) {
         btn.textContent = s.occupied ? 'סמן פנוי' : 'סמן תפוס';
@@ -415,16 +502,28 @@
       } else if (session.user.role === 'driver' && !s.occupied && !s.claim) {
         btn.textContent = 'אני בדרך';
         btn.className = 'primary';
-        btn.onclick = () => act(() => api('POST', path + '/claim'));
+        btn.onclick = () => act(() => api('POST', `${path}/claim`));
         div.appendChild(btn);
       }
       els.grid.appendChild(div);
     }
+    if (focused !== undefined) {
+      const again = [...els.grid.querySelectorAll('button[data-spot]')].find((b) => b.dataset.spot === focused);
+      if (again) again.focus();
+    }
+  }
+
+  for (const b of document.querySelectorAll('.filter-btn')) {
+    b.onclick = () => {
+      filter = viewLib.normalizeFilter(b.dataset.filter);
+      for (const o of document.querySelectorAll('.filter-btn')) o.setAttribute('aria-pressed', String(o === b));
+      render();
+    };
   }
 
   const errorsHe = { CLAIMED: 'נהג אחר כבר בדרך למקום הזה', OCCUPIED: 'המקום נתפס בינתיים', STALE_VERSION: 'החניון השתנה — מרענן' };
   async function act(fn) {
-    try { await fn(); } catch (err) { alertLine(errorsHe[err.code] || 'שגיאה: ' + err.message); }
+    try { await fn(); } catch (err) { alertLine(errorsHe[err.code] || `שגיאה: ${err.message}`); }
     await poll();
   }
 
@@ -433,11 +532,11 @@
     try {
       const next = await api('GET', `/api/lots/${lotId}?since=${since}`);
       for (const e of session.user.role === 'driver' && since >= 0 ? next.events : []) {
-        if (e.kind === 'freed') alertLine('מקום התפנה! ' + e.spotId + ' — לחצו «אני בדרך» כדי לשמור אותו');
+        if (e.kind === 'freed') alertLine(`מקום התפנה! ${e.spotId} — לחצו «אני בדרך» כדי לשמור אותו`);
       }
       [since, view] = [next.version, next];
       render();
-      els.status.textContent = 'גרסה ' + next.version + ' · עודכן ' + new Date().toLocaleTimeString('he-IL');
+      els.status.textContent = `גרסה ${next.version} · עודכן ${new Date().toLocaleTimeString('he-IL')}`;
     } catch (err) {
       els.status.textContent = 'אין חיבור לשרת — מנסה שוב';
     }
@@ -454,7 +553,7 @@
 
   async function enter() {
     [els.login.hidden, els.main.hidden] = [true, false];
-    els.who.textContent = session.user.name + ' (' + roleHe[session.user.role] + ')';
+    els.who.textContent = `${session.user.name} (${roleHe[session.user.role]})`;
     els.managerTools.hidden = session.user.role !== 'manager';
     await loadLots();
   }
@@ -464,24 +563,31 @@
       session = await api('POST', '/api/session', { name: els.name.value, role: els.role.value });
       sessionStorage.setItem('parkwiz-session', JSON.stringify(session));
       await enter();
-    } catch (err) { els.health.textContent = 'הכניסה נכשלה: ' + err.message; }
+    } catch (err) { els.health.textContent = err.code === 'BAD_NAME' ? 'כתבו שם כדי להיכנס' : `הכניסה נכשלה: ${err.message}`; }
   };
   els.logout.onclick = logout;
   els.lots.onchange = () => loadLots(els.lots.value);
   els.createLot.onclick = () => act(async () => {
     const n = Math.max(1, Math.min(100, Number(els.spotCount.value) || 1));
-    const spots = Array.from({ length: n }, (_, i) => ({ id: 'P' + (i + 1), occupied: true }));
+    const spots = Array.from({ length: n }, (_, i) => ({ id: `P${i + 1}`, occupied: true }));
     const lot = await api('POST', '/api/lots', { name: els.lotName.value, spots });
     await loadLots(lot.id);
   });
 
-  if (location.hostname === 'swissystem7.github.io' || location.protocol === 'file:') {
-    els.health.textContent = 'הדגמת ממשק בדפדפן (סטטי) · להפעלת שרת חי: node server/node.js';
-  } else {
-    fetch('/health').then((r) => r.json()).then((h) => { els.health.textContent = `השרת פעיל · ${h.users} משתמשים · ${h.lots} החניונים`; })
-      .catch(() => { els.health.textContent = 'השרת לא זמין — הפעילו node server/node.js'; });
+  async function connect() {
+    try {
+      const h = await (await fetch('/health')).json();
+      byId('mode').textContent = 'שרת חי';
+      byId('modeNote').textContent = 'חניון משותף: כמה משתמשים רואים את אותו חניון דרך השרת, וכל לשונית היא משתמש נפרד.';
+      els.health.textContent = `השרת פעיל · ${h.users} משתמשים · ${h.lots} חניונים`;
+    } catch (_) {
+      send = window.ParkWizLiveLotLocal.createLocalBackend();
+      els.health.textContent = 'כתבו שם, בחרו תפקיד ולחצו «כניסה».';
+    }
+    els.go.disabled = false;
+    if (session) await enter().catch(logout);
   }
-  if (session) enter().catch(logout);
+  connect();
   setInterval(poll, 2000);
 })();
 </script>

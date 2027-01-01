@@ -139,9 +139,10 @@
     return { ok: false, reason, carId: '', scopes: [], signatureChecked: false };
   }
 
-  function validateScope(carId, scopes, o) {
+  function validateScope(o) {
+    const { carId, scopes, scope } = o;
     if (scopes.some((s) => SCOPES.indexOf(s) === -1)) return 'unknown-scope';
-    if (o.scope && scopes.indexOf(o.scope) === -1) return 'scope';
+    if (scope && scopes.indexOf(scope) === -1) return 'scope';
     return null;
   }
 
@@ -151,7 +152,7 @@
     if (!parsed.ok) return { ok: false, reason: parsed.reason, carId: '', scopes: [], signatureChecked: false };
     const nowS = Math.floor(num(o.now, Date.now()) / 1000);
     if (parsed.exp <= nowS) return { ok: false, reason: 'expired', carId: '', scopes: [], signatureChecked: false };
-    const scopeError = validateScope(parsed.carId, parsed.scopes, o);
+    const scopeError = validateScope({ carId: parsed.carId, scopes: parsed.scopes, scope: o.scope });
     if (scopeError) return { ok: false, reason: scopeError, carId: '', scopes: [], signatureChecked: false };
     let signatureChecked = false;
     if (typeof o.verify === 'function') {
