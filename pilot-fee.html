@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="src/lib/sentry.js"></script>
+<title>ParkWiz — מחשבון תעריפי חניה</title>
+<meta name="description" content="הערכת מחיר חניה לפי תעריף מדורג: שעה ראשונה, שעות נוספות, דקות חינם ותקרת יום — עם השוואה בין תעריפים.">
+<meta name="theme-color" content="#0e5a5e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="pilot/shell.css">
+<link rel="stylesheet" href="pilot/print.css">
+<style>
+.wrap{max-width:960px;margin:0 auto;padding:20px 16px 88px}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{color:var(--muted);font-size:.88rem;margin:0 0 14px}
+label{display:block;font-size:.8rem;color:var(--muted);margin:8px 0 4px}
+input[type=number],input[type=datetime-local]{
+  width:100%;max-width:280px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--bg);color:inherit;
+}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.table-scroll{overflow-x:auto}
+table{width:100%;min-width:660px;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;vertical-align:middle}
+th{color:var(--muted);font-weight:600}
+td input{max-width:88px;padding:5px 6px}
+.sample{color:#92400e;font-size:.72rem;font-weight:700}
+.fee{font-weight:800;font-size:1rem;white-space:nowrap}
+.cheapest td{background:var(--brand-soft)}
+.best{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;font-size:.68rem;font-weight:700;padding:1px 8px;margin-inline-start:6px;vertical-align:middle}
+.capped{display:inline-block;border:1px solid var(--brand);color:var(--brand);border-radius:999px;font-size:.68rem;font-weight:700;padding:0 7px;margin-inline-start:6px;vertical-align:middle}
+.invalid{color:#b91c1c;font-weight:700}
+.status{min-height:1.3em;font-size:.9rem;font-weight:700;margin:10px 0 0;overflow-wrap:anywhere}
+.hint{font-size:.78rem;color:var(--muted)}
+.foot{text-align:center;color:var(--muted);font-size:.72rem;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>מחשבון תעריפי חניה</h1>
+  <p class="sub">הערכת מחיר לפי תעריף מדורג — שעה ראשונה, כל שעה נוספת, דקות חינם ותקרת מחיר ליום. ערכו את התעריפים בטבלה והמחיר מתעדכן מיד. ההערכה היא לפי התעריף שהוזן, לא מחיר של חניון מסוים.</p>
+
+  <div class="row">
+    <div>
+      <label for="in-at">כניסה</label>
+      <input type="datetime-local" id="in-at">
+    </div>
+    <div>
+      <label for="out-at">יציאה</label>
+      <input type="datetime-local" id="out-at">
+    </div>
+  </div>
+  <p class="status" id="duration-line" aria-live="polite"></p>
+
+  <div class="table-scroll">
+  <table id="tariff-table">
+    <thead>
+      <tr>
+        <th scope="col">תעריף</th>
+        <th scope="col">שעה ראשונה (₪)</th>
+        <th scope="col">שעה נוספת (₪)</th>
+        <th scope="col">דקות חינם</th>
+        <th scope="col">תקרת יום (₪)</th>
+        <th scope="col">מחיר משוער</th>
+      </tr>
+    </thead>
+    <tbody id="tariff-body"></tbody>
+  </table>
+  </div>
+  <p class="hint">שדה תקרת יום ריק = אין תקרה. התעריפים בטבלה הם דוגמה — החליפו אותם בתעריף של החניון שלכם.</p>
+  <p class="status" id="fee-status" aria-live="polite"></p>
+
+  <p class="foot">ParkWiz · מחשבון תעריפים לפיילוט נתניה — ההערכה אינה התחייבות למחיר בפועל.</p>
+</div>
+
+<script src="src/lib/parking-fee.js"></script>
+<script>
+(function () {
+  var F = window.ParkWizParkingFee;
+  var PRESETS = [
+    { name: 'עירוני', firstHour: 12, nextHour: 6, freeMinutes: 0, dailyCap: 60 },
+    { name: 'פרטי', firstHour: 18, nextHour: 9, freeMinutes: 0, dailyCap: 90 },
+    { name: 'קניון', firstHour: 15, nextHour: 5, freeMinutes: 120, dailyCap: 50 }
+  ];
+  var FIELDS = ['firstHour', 'nextHour', 'freeMinutes', 'dailyCap'];
+
+  var body = document.getElementById('tariff-body');
+  PRESETS.forEach(function (p, i) {
+    var tr = document.createElement('tr');
+    tr.dataset.row = String(i);
+    var nameCell = document.createElement('td');
+    nameCell.textContent = p.name + ' ';
+    var sample = document.createElement('span');
+    sample.className = 'sample';
+    sample.textContent = 'דוגמה';
+    nameCell.appendChild(sample);
+    tr.appendChild(nameCell);
+    FIELDS.forEach(function (f) {
+      var td = document.createElement('td');
+      var input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = f === 'freeMinutes' ? '1' : '0.5';
+      input.value = p[f];
+      input.dataset.row = String(i);
+      input.dataset.field = f;
+      input.setAttribute('aria-label', p.name + ' — ' + f);
+      input.addEventListener('input', render);
+      td.appendChild(input);
+      tr.appendChild(td);
+    });
+    var feeCell = document.createElement('td');
+    feeCell.className = 'fee';
+    feeCell.id = 'fee-' + i;
+    tr.appendChild(feeCell);
+    body.appendChild(tr);
+  });
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function toLocalInput(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  var now = new Date();
+  document.getElementById('in-at').value = toLocalInput(now);
+  document.getElementById('out-at').value = toLocalInput(new Date(now.getTime() + 3 * 60 * 60000));
+  document.getElementById('in-at').addEventListener('input', render);
+  document.getElementById('out-at').addEventListener('input', render);
+
+  function readTariff(i) {
+    var t = {};
+    FIELDS.forEach(function (f) {
+      var el = body.querySelector('input[data-row="' + i + '"][data-field="' + f + '"]');
+      var raw = el.value.trim();
+      if (f === 'dailyCap' && raw === '') { t[f] = null; return; }
+      t[f] = raw === '' ? NaN : Number(raw);
+    });
+    return t;
+  }
+
+  function fmt(n) {
+    return '₪' + (Math.round(n * 100) / 100).toLocaleString('he-IL', { maximumFractionDigits: 2 });
+  }
+
+  function render() {
+    var inAt = new Date(document.getElementById('in-at').value);
+    var outAt = new Date(document.getElementById('out-at').value);
+    var minutes = Math.round((outAt - inAt) / 60000);
+    var durationLine = document.getElementById('duration-line');
+    var status = document.getElementById('fee-status');
+    var rows = body.querySelectorAll('tr');
+    rows.forEach(function (tr) { tr.classList.remove('cheapest'); });
+
+    if (!isFinite(minutes) || minutes <= 0) {
+      durationLine.textContent = 'בחרו שעת כניסה ויציאה — היציאה חייבת להיות אחרי הכניסה.';
+      PRESETS.forEach(function (_, i) { document.getElementById('fee-' + i).textContent = '—'; });
+      status.textContent = '';
+      return;
+    }
+    var hours = Math.floor(minutes / 60);
+    var rest = minutes % 60;
+    durationLine.textContent = 'משך החניה: ' + hours + ' שעות' + (rest ? ' ו־' + rest + ' דקות' : '') + ' · ' + minutes + ' דקות';
+
+    var tariffs = {};
+    var details = {};
+    PRESETS.forEach(function (p, i) {
+      var t = readTariff(i);
+      tariffs[p.name] = t;
+      details[p.name] = F.estimateFee(minutes, t);
+    });
+    var order = F.compareTariffs(minutes, tariffs);
+    var cheapestName = order.length ? order[0].name : null;
+
+    PRESETS.forEach(function (p, i) {
+      var cell = document.getElementById('fee-' + i);
+      var d = details[p.name];
+      cell.textContent = '';
+      if (!d || d.ok === false) {
+        var bad = document.createElement('span');
+        bad.className = 'invalid';
+        bad.textContent = 'תעריף לא תקין';
+        cell.appendChild(bad);
+        return;
+      }
+      cell.appendChild(document.createTextNode(fmt(d.fee)));
+      if (d.capped) {
+        var cap = document.createElement('span');
+        cap.className = 'capped';
+        cap.textContent = 'תקרה הופעלה';
+        cell.appendChild(cap);
+      }
+      if (p.name === cheapestName) {
+        var best = document.createElement('span');
+        best.className = 'best';
+        best.textContent = 'הזול ביותר';
+        cell.appendChild(best);
+        rows[i].classList.add('cheapest');
+      }
+    });
+
+    if (cheapestName) {
+      var d = details[cheapestName];
+      status.textContent = 'הזול ביותר: ' + cheapestName + ' — ' + fmt(d.fee) +
+        ' · ' + d.billableMinutes + ' דקות לחיוב מתוך ' + d.minutes +
+        (d.capped ? ' · תקרת היום הופעלה' : '');
+    } else {
+      status.textContent = '';
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
