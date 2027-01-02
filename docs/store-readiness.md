@@ -4,7 +4,7 @@
 
 | בדיקה | תוצאה |
 |---|---|
-| פרויקט TWA | יש — `android/twa-manifest.json` (Bubblewrap). פרויקט האנדרואיד שנוצר ממנו וה־keystore אינם ב־repo; הבנייה נעשית מחוץ לריפו לפי `docs/play-release.md` |
+| פרויקט TWA | יש — `twa-manifest.json` **בשורש הריפו** (Bubblewrap; אין תיקיית `android/` בריפו הזה). פרויקט האנדרואיד שנוצר ממנו וה־keystore אינם ב־repo; הבנייה נעשית מחוץ לריפו לפי `docs/play-release.md` |
 | שם חבילה | `com.swissystem.parkwiz` (מתוך twa-manifest) |
 | גרסה / versionCode | appVersion ‏`"1.0.0"` / appVersionCode ‏`1` |
 | webManifestUrl | `https://swissystem7.github.io/ParkWiz/manifest.json` — קובץ המאניפסט של האפליקציה נקרא manifest.json (לא .webmanifest), וה־TWA מצביע עליו נכון |
