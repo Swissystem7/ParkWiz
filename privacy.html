@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מדיניות פרטיות – ParkWiz</title>
+<meta name="description" content="מדיניות פרטיות של ParkWiz: בלי שרת, בלי חשבון. הנתונים נשמרים בדפדפן שלך, וזיהוי התפוסה מהמצלמה רץ במכשיר שלך ולא שולח שום תמונה החוצה.">
+<meta name="theme-color" content="#0e7490">
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f8;--surface:#ffffff;--text:#14202b;--muted:#5b6a76;--border:#d8e0e6;--primary:#0e7490;--primary-text:#0e7490}
+@media (prefers-color-scheme:dark){:root{--bg:#0b141b;--surface:#14202b;--text:#e8eff4;--muted:#a7b6c1;--border:#26343f;--primary:#0e7490;--primary-text:#7cc4d8}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Heebo,"Segoe UI",Arial,sans-serif;line-height:1.65;font-size:1.0625rem}
+main{max-width:44rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.75rem;line-height:1.25;margin:0 0 .5rem}
+h2{font-size:1.15rem;margin:2rem 0 .5rem;color:var(--primary-text)}
+p,ul{margin:.5rem 0}
+ul{padding-inline-start:1.25rem}
+li{margin:.25rem 0}
+.meta{color:var(--muted);font-size:.9375rem;margin:0 0 1.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1rem 1.25rem;margin:1.25rem 0}
+a{color:var(--primary)}
+footer{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--border);color:var(--muted);font-size:.9375rem}
+</style>
+</head>
+<body>
+<main>
+<h1>מדיניות פרטיות – ParkWiz</h1>
+<p class="meta">מפתח: Swissystem7 · יצירת קשר: aviran2606@gmail.com · תאריך פרסום: 2.1.2027</p>
+
+<h2>מה האפליקציה עושה</h2>
+<p>ParkWiz עוזרת למצוא חניה פנויה בנתניה: מפה של חניונים ורחובות עם מצב תפוסה, מחשבון דמי חניה, ועמוד מצלמה שמדגים זיהוי תפוסה מתמונה. הכול רץ בדפדפן, במכשיר שלך.</p>
+
+<h2>איפה הנתונים שלך</h2>
+<p>האתר המפורסם הוא אתר סטטי: אין לו שרת, אין חשבון ואין מסד נתונים. מה שנשמר, נשמר באחסון המקומי של הדפדפן במכשיר שלך בלבד.</p>
+<ul>
+<li>אין הרשמה ואין התחברות.</li>
+<li>הקוד מכיל גם רכיב שרת ניסיוני לפריסה עצמאית נפרדת; האתר המפורסם ב-GitHub Pages לא מריץ אותו.</li>
+<li>ניקוי נתוני האתר בהגדרות הדפדפן מוחק את כל מה שנשמר מקומית.</li>
+</ul>
+
+<h2>מה נשמר במכשיר שלך</h2>
+<ul>
+<li>סוג הרכב שבחרת לתצוגת החניה (localStorage).</li>
+<li>העדפות תצוגה: האם עברת את מסך הפתיחה והאם סגרת את באנר הוואטסאפ (localStorage).</li>
+<li>משוב שכתבת בתוך האפליקציה, עד שהוא נשלח (localStorage).</li>
+<li>קבצי האפליקציה עצמה, כדי שתעבוד גם בלי אינטרנט (service worker).</li>
+</ul>
+<p>לא נשמר מספר רכב, לא שם ולא פרטי תשלום.</p>
+
+<h2>מצלמה וזיהוי תפוסה</h2>
+<p>עמוד המצלמה הוא הדגמה של זיהוי תפוסה, והוא היחיד שמבקש גישה למצלמה — וידאו בלבד, בלי שמע, ורק אחרי אישור הדפדפן.</p>
+<ul>
+<li>הזיהוי רץ כולו במכשיר שלך, בדפדפן: ספריית TensorFlow.js עם מודל COCO-SSD בגרסת lite_mobilenet_v2.</li>
+<li>שום תמונה ושום פריים לא יוצאים מהמכשיר: בקוד אין העלאה, שליחה או שמירה של צילומים — הפריימים מעובדים בזיכרון הדפדפן בלבד.</li>
+<li>ספריות הזיהוי נטענות מרשת ההפצה jsDelivr כשפותחים את עמוד המצלמה; בקשת הטעינה עצמה, כמו כל טעינת ספרייה, מגיעה ל-jsDelivr.</li>
+</ul>
+
+<h2>פניות לשירותים חיצוניים</h2>
+<ul>
+<li>אריחי המפה נטענים מ-OpenStreetMap, וספריית המפה Leaflet נטענת מ-unpkg. בקשות האריחים חושפות את כתובת ה-IP שלך ל-OpenStreetMap, כמו כל טעינת מפה.</li>
+<li>כפתורי ניווט פותחים את Waze או את Google Maps, וטופס המשוב פותח טופס של Google — רק כשאתה לוחץ, ובשירות החיצוני חלה המדיניות שלו.</li>
+<li>טוען דיווחי התקלות (Sentry) מגיע כבוי: הוא פועל רק אם שלב פריסה מזריק לו מפתח, ובאתר המפורסם לא הוזרק מפתח כזה, אז לא נשלחים דיווחי תקלות.</li>
+</ul>
+
+<h2>מה לא נאסף</h2>
+<ul>
+<li>אין שרת של האפליקציה ואין מסד נתונים.</li>
+<li>האפליקציה לא מבקשת את מיקום המכשיר שלך ולא קוראת אותו.</li>
+<li>אין כלי אנליטיקה, אין פרסומות ואין עוגיות (cookies) למעקב.</li>
+<li>אין איסוף של אנשי קשר, יומן או מזהי מכשיר.</li>
+</ul>
+
+<h2>עבודה בלי אינטרנט</h2>
+<p>האפליקציה שומרת את הקבצים של עצמה במטמון הדפדפן (service worker), כדי להיפתח גם בלי קליטה. המטמון מכיל רק את קבצי האפליקציה מהאתר הזה, והוא נמחק כשמנקים את נתוני האתר. המפה וזיהוי התפוסה צריכים חיבור, כי האריחים והספריות נטענים מהרשת.</p>
+
+<h2>שינויים במדיניות</h2>
+<p>אם המדיניות תשתנה, הגרסה המעודכנת תפורסם בעמוד הזה עם תאריך חדש.</p>
+
+<footer>לשאלות על פרטיות: aviran2606@gmail.com</footer>
+</main>
+</body>
+</html>
