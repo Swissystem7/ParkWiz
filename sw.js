@@ -1,5 +1,5 @@
 /* ParkWiz field shell: the network first, the saved copy without it. Off-origin requests are ignored. */
-const CACHE = 'parkwiz-field-v43';
+const CACHE = 'parkwiz-field-v44';
 const ASSETS = [
   './',
   './index.html',
