@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-test('pilot privacy page has accessible live status region, action buttons, and form a11y', () => {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'pilot-privacy.html'), 'utf8');
+test('privacy page pilot section has accessible live status region, action buttons, and form a11y', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'privacy.html'), 'utf8');
 
   // Accessible live status region
   assert.match(html, /id="privacyStatus"[^>]*role="status"[^>]*aria-live="polite"/);

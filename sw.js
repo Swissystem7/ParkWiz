@@ -1,5 +1,5 @@
 /* ParkWiz field shell: the network first, the saved copy without it. Off-origin requests are ignored. */
-const CACHE = 'parkwiz-field-v43';
+const CACHE = 'parkwiz-field-v45';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './pilot-report.html',
   './pilot-summary.html',
   './pilot-privacy.html',
+  './privacy.html',
   './pilot-dashboard.html',
   './pilot-log.html',
   './pilot-brief.html',
